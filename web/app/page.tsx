@@ -105,6 +105,7 @@ export default function Room() {
   const [videoLevel, setVideoLevel] = useLevel("kino-video-level", 100);
   const [talking, setTalking] = useState(false);
   const [gifs, tray] = useState(false);
+  const [pending, queue] = useState<any[]>([]);
   const [s, set] = useState<any>(initial),
     [users, people] = useState<any[]>([]),
     [msgs, chat] = useState<any[]>([]),
@@ -257,7 +258,19 @@ export default function Room() {
       connect(true);
       people(d.users);
       roster(d.speakers || []);
-      chat(d.messages);
+      chat((old) =>
+        old.at(-1)?.id > d.messages.at(-1)?.id ? old : d.messages,
+      );
+      queue((old) =>
+        old.length
+          ? old.filter(
+              (m) =>
+                !d.messages.some(
+                  (x: any) => x.mine && x.client_id === m.client_id,
+                ),
+            )
+          : old,
+      );
       if (a.last !== d.state.video || a.public !== d.state.listed) {
         a.public = d.state.listed;
         recent(d.state, a.room);
@@ -276,7 +289,12 @@ export default function Room() {
         toast("Не удалось изменить права. Проверьте соединение.");
       if (seq >= a.latest) connect(false);
       if (action === "message") {
-        if ((extra as any).body) type((extra as any).body);
+        if ((extra as any).body) {
+          queue((old) =>
+            old.filter((m) => m.client_id !== (extra as any).clientId),
+          );
+          type((current) => current || (extra as any).body);
+        }
         toast("Не удалось отправить сообщение");
       }
     }
@@ -351,7 +369,16 @@ export default function Room() {
         if (picked) pick({ detail: picked });
         else if (pending) choose(JSON.parse(pending));
       });
-      t = setInterval(() => request(++i % 6 === 0 ? "heartbeat" : ""), 1250);
+      let polling = false;
+      t = setInterval(() => {
+        if (polling) return;
+        const beat = ++i % 14 === 0;
+        if (!beat && document.hidden) return;
+        polling = true;
+        request(beat ? "heartbeat" : "").finally(() => {
+          polling = false;
+        });
+      }, 500);
     }
     function esc(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -409,7 +436,7 @@ export default function Room() {
           { duration: 160, easing: "ease-out" },
         );
     }
-  }, [joined, msgs.at(-1)?.id, hide, gifs]);
+  }, [joined, msgs.at(-1)?.id, pending.length, hide, gifs]);
   function control(
     pos: number,
     play: boolean,
@@ -470,7 +497,22 @@ export default function Room() {
   }
   function send(body: string) {
     if (body.trim()) {
-      request("message", { body: body.trim() });
+      const clientId = id(),
+        a = session.current;
+      queue((old) => [
+        ...old,
+        {
+          id: "local-" + clientId,
+          client_id: clientId,
+          body: body.trim(),
+          name: a.name,
+          mine: true,
+          isHost: a.host,
+          sent: Date.now(),
+          member: a.member,
+        },
+      ]);
+      request("message", { body: body.trim(), clientId });
       picker(false);
       tray(false);
     }
@@ -519,7 +561,11 @@ export default function Room() {
       const media = hasProjection()
         ? await androidScreen()
         : await navigator.mediaDevices.getDisplayMedia({
-            video: { frameRate: 24 },
+            video: {
+              frameRate: { ideal: 24, max: 30 },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
             audio: false,
           });
       if (!session.current.host || !tools.current) {
@@ -840,7 +886,7 @@ export default function Room() {
                     />
                   )}
                   <div className="body" hidden={gifs} ref={feed}>
-                    {!msgs.length ? (
+                    {!msgs.length && !pending.length ? (
                       <div className="empty">
                         <img src="/bubbles.svg" width="124" alt="" />
                         <h3>{tr("Здесь пока тихо")}</h3>
@@ -855,15 +901,17 @@ export default function Room() {
                         </button>
                       </div>
                     ) : (
-                      msgs.map((m) => (
-                        <Bubble
-                          manage={manage}
-                          key={m.id}
-                          m={m}
-                          session={session.current}
-                          photo={photo}
-                        />
-                      ))
+                      msgs
+                        .concat(pending)
+                        .map((m) => (
+                          <Bubble
+                            manage={manage}
+                            key={(m.mine && m.client_id) || m.id}
+                            m={m}
+                            session={session.current}
+                            photo={photo}
+                          />
+                        ))
                     )}
                   </div>
                   <div className="bottom">

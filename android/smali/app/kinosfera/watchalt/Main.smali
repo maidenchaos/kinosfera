@@ -1803,7 +1803,7 @@
 
     invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v4, " Kinosfera/15"
+    const-string v4, " Kinosfera/16"
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -2821,7 +2821,7 @@
 
     .line 148
     :cond_1
-    const-string v1, "https://(?:m[.]|www[.])?(?:vk[.]com|vkvideo[.]ru)/(?:[^ ]*?[?&]z=)?(?:video|clip)(-?[0-9]+_[0-9]+)"
+    const-string v1, "https://(?:m[.]|www[.])?(?:vk[.]com|vk[.]ru|vkvideo[.]com|vkvideo[.]ru)/(?:[^ ]*?[?&]z=)?(?:video|clip)(-?[0-9]+_[0-9]+)"
 
     invoke-static {v1}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
 

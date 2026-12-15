@@ -59,3 +59,12 @@ test("Channel search returns channel names and excludes non-channel paths", asyn
     assert.deepEqual((await res.json()).sort(), expected);
   }
 });
+test("VK search returns public video links once and accepts clip links", async t=>{
+ const {GET}=await import('./app/find/route.ts')
+ t.mock.method(globalThis,'fetch',async()=>new Response('<a href="https://vkvideo.ru/video-52_21">Demo</a><a href="https://vk.com/clip23_77">Clip</a>'))
+ const r=await GET(new Request('https://localhost/find?platform=vk&q=demo&page=1'))
+ const rows=await r.json()
+ assert.equal(rows.length,2)
+ assert.match(rows[0][0],/oid=-52&id=21/)
+ assert.equal(rows[1][1],'Clip')
+})

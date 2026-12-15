@@ -2,6 +2,14 @@ export async function GET(req: Request) {
   const query = new URL(req.url).searchParams.get("q")?.trim().slice(0, 100);
   if (!query) return Response.json([]);
   const platform = new URL(req.url).searchParams.get("platform");
+  if (platform === "vk")
+    return vkSearch(
+      query,
+      Math.max(
+        0,
+        parseInt(new URL(req.url).searchParams.get("page") || "0") || 0,
+      ),
+    );
   if (platform === "Twitch" || platform === "Kick")
     return channels(platform, query);
   try {
@@ -127,5 +135,69 @@ async function channels(platform: string, query: string) {
   ]);
   return Response.json([...results].slice(0, 18), {
     headers: { "Cache-Control": "public,max-age=300" },
+  });
+}
+
+async function vkSearch(query: string, page: number) {
+  const rows = new Map<string, string[]>();
+  const term = encodeURIComponent(query.replace(/[^\p{L}\p{N} _-]/gu, " "));
+  const add = (url: string, title: string) => {
+    const m = url.match(
+      /(?:vkvideo\.ru|vk\.com|vk\.ru|vkvideo\.com)\/(?:video|clip)(-?\d+)_(\d+)/i,
+    );
+    if (!m) return;
+    const id = m[1] + "_" + m[2];
+    const label = title
+      .replace(/<[^>]*>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .trim();
+    if (!rows.has(id) || label)
+      rows.set(id, [
+        "https://vkvideo.ru/video_ext.php?oid=" +
+          m[1] +
+          "&id=" +
+          m[2] +
+          "&js_api=1",
+        label || query + " · " + id,
+        "VK Видео",
+        "",
+      ]);
+  };
+  const q = "site%3Avkvideo.ru%2Fvideo%20" + term;
+  const urls = [
+    "https://www.bing.com/search?format=rss&first=" +
+      (page * 10 + 1) +
+      "&q=" +
+      q,
+    "https://html.duckduckgo.com/html/?q=" + q + "&s=" + page * 30,
+  ];
+  if (!page) urls.push("https://vkvideo.ru/?q=" + term);
+  await Promise.allSettled(
+    urls.map(async (url) => {
+      const r = await fetch(url, { signal: AbortSignal.timeout(5200) });
+      if (!r.ok) return;
+      const html = (await r.text())
+        .replace(/%3A/gi, ":")
+        .replace(/%2F/gi, "/")
+        .replace(/\\\//g, "/");
+      for (const item of html.matchAll(/<item>([\s\S]*?)<\/item>/gi))
+        add(
+          item[1].match(/<link>(.*?)<\/link>/)?.[1] || "",
+          item[1].match(/<title>(.*?)<\/title>/)?.[1] || "",
+        );
+      for (const a of html.matchAll(
+        /<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi,
+      ))
+        add(
+          a[1].startsWith("/") && url.startsWith("https://vkvideo.ru")
+            ? "https://vkvideo.ru" + a[1]
+            : a[1],
+          a[2].slice(0, 320),
+        );
+    }),
+  );
+  return Response.json([...rows.values()], {
+    headers: { "Cache-Control": "public,max-age=180" },
   });
 }

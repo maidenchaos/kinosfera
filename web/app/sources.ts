@@ -111,7 +111,7 @@ export function normalizeVideo(text: string) {
 }
 export function searchService(provider: string, q: string) {
   const query = encodeURIComponent(q.trim());
-  const native = navigator.userAgent.includes("Kinosfera/6");
+  const native = navigator.userAgent.includes("Kinosfera/");
   const routes: Record<string, string> = {
     Google: "google",
     YouTube: "yt",

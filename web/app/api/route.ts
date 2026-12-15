@@ -4,6 +4,7 @@ export async function POST(req: Request) {
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     return new Response("", { status: 415 });
   const {
+    clientId,
     room,
     pass,
     uid,
@@ -694,7 +695,7 @@ export async function POST(req: Request) {
     )
       batch.push(
         q(
-          "INSERT INTO messages(room,uid,name,body,sent,author,gif,isHost,member) VALUES(?,?,?,?,?,?,?,?,?)",
+          "INSERT INTO messages(room,uid,name,body,sent,author,gif,isHost,member,client_id) VALUES(?,?,?,?,?,?,?,?,?,?)",
           room,
           uid,
           name,
@@ -704,6 +705,9 @@ export async function POST(req: Request) {
           attachment,
           host ? 1 : 0,
           member,
+          typeof clientId === "string" && /^[a-f0-9]{24}$/.test(clientId)
+            ? clientId
+            : null,
         ),
       );
   }
@@ -754,7 +758,7 @@ export async function POST(req: Request) {
       now - 60000,
     ),
     q(
-      "SELECT m.id,m.name,m.member,m.isHost,m.body,m.sent,m.gif,p.revision,CASE WHEN m.author IS NULL THEN m.uid=? ELSE m.author=? END AS mine FROM messages m LEFT JOIN portraits p ON p.username=m.author WHERE m.room=? AND m.sent>? ORDER BY m.id DESC LIMIT 80",
+      "SELECT m.id,m.client_id,m.name,m.member,m.isHost,m.body,m.sent,m.gif,p.revision,CASE WHEN m.author IS NULL THEN m.uid=? ELSE m.author=? END AS mine FROM messages m LEFT JOIN portraits p ON p.username=m.author WHERE m.room=? AND m.sent>? ORDER BY m.id DESC LIMIT 80",
       uid,
       me?.username || null,
       room,

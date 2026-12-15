@@ -1,6 +1,6 @@
 "use client";
 
-import {tr} from './locale'
+import { tr } from "./locale";
 import { useEffect, useMemo, useState } from "react";
 import movies from "./movies.json";
 import extras from "./mosfilm.json";
@@ -57,6 +57,8 @@ export default function Discover({
   only = "",
   open,
 }: any) {
+  const [page, setPage] = useState(0);
+  const [end, setEnd] = useState(false);
   const [provider, filter] = useState(only || "Все"),
     [q, type] = useState(initial),
     [limit, more] = useState(18),
@@ -72,7 +74,7 @@ export default function Discover({
     vk = only === "VK Видео",
     cinema = theatres.includes(provider);
   useEffect(() => {
-    native(/Kinosfera\/[3456]/.test(navigator.userAgent));
+    native(navigator.userAgent.includes("Kinosfera/"));
     try {
       past(JSON.parse(localStorage.getItem("kino-watch-list") || "[]"));
     } catch {}
@@ -97,28 +99,49 @@ export default function Discover({
     };
   }, [!!q, provider, cinema]);
   useEffect(() => {
-    show([]);
-    more(18);
+    if (!vk || !page) {
+      show([]);
+      more(18);
+      setEnd(false);
+    }
     fail("");
-    if (vk || cinema || recent || !q.trim() || q.startsWith("https://")) {
+    if (cinema || recent || !q.trim() || q.startsWith("https://")) {
       wait(false);
       return;
     }
     const controller = new AbortController();
     wait(true);
     const timer = setTimeout(async () => {
-      const routes =
-        only === "YouTube" ? ["find"] : only ? ["web"] : ["find", "web"];
+      const routes = vk
+        ? ["find"]
+        : only === "YouTube"
+          ? ["find"]
+          : only
+            ? ["web"]
+            : ["find", "web"];
       await Promise.all(
         routes.map(async (route) => {
           try {
             const res = await fetch(
-              "/" + route + "?q=" + encodeURIComponent(q.trim()),
+              "/" +
+                route +
+                "?q=" +
+                encodeURIComponent(q.trim()) +
+                (vk ? "&platform=vk&page=" + page : ""),
               { signal: controller.signal },
             );
-            if (!res.ok) return;
+            if (!res.ok) {
+              if (vk) setEnd(true);
+              return;
+            }
             const data = (await res.json()) as string[][];
-            if (!controller.signal.aborted) show((prev) => [...prev, ...data]);
+            if (!controller.signal.aborted) {
+              if (vk)
+                setEnd(
+                  !data.some((row) => !remote.some((old) => old[0] === row[0])),
+                );
+              show((prev) => [...prev, ...data]);
+            }
           } catch {}
         }),
       );
@@ -128,7 +151,7 @@ export default function Discover({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q, only, cinema, recent]);
+  }, [q, only, cinema, recent, page]);
   const rows = useMemo(() => {
     if (cinema) return [];
     const n = clean(q);
@@ -147,7 +170,11 @@ export default function Discover({
     const match = (row: string[]) =>
       !n || clean(row.slice(1).join(" ")).includes(n);
     const matches = library.filter(match);
-    const list = recent ? history.filter(match) : [...matches, ...remote];
+    const list = recent
+      ? history.filter(match)
+      : vk
+        ? [...remote, ...matches]
+        : [...matches, ...remote];
     if (!recent && (n || provider === "Internet Archive") && !channel)
       for (const [id, title, year] of arch) {
         if (n && !clean(title + " " + year).includes(n)) continue;
@@ -200,6 +227,9 @@ export default function Discover({
       } catch {
         fail("Ссылка не распознана. Выберите конкретный ролик.");
       }
+    } else if (vk) {
+      toggle(false);
+      mark("Все");
     } else if (channel && q.trim()) searchService(only, q);
   }
   const tags = vk
@@ -225,6 +255,7 @@ export default function Discover({
             }
             value={q}
             onChange={(e) => {
+              setPage(0);
               type(e.target.value);
               toggle(false);
               mark("Все");
@@ -325,7 +356,10 @@ export default function Discover({
         <>
           {!channel && !q && !only && (
             <p className="cataloghint">
-              {tr("Выберите площадку или введите название для поиска по нескольким источникам. Кинотеатры открываются отдельно от общего плеера. ")}</p>
+              {tr(
+                "Выберите площадку или введите название для поиска по нескольким источникам. Кинотеатры открываются отдельно от общего плеера.",
+              )}
+            </p>
           )}
           {busy && <div className="progressline" />}
           {err && <p>{tr(err)}</p>}
@@ -340,7 +374,9 @@ export default function Discover({
                       only +
                       "."
                     : q
-                      ? tr("Совпадений нет. Попробуйте Google или выберите другой источник.")
+                      ? tr(
+                          "Совпадений нет. Попробуйте Google или выберите другой источник.",
+                        )
                       : tr("Введите название фильма для поиска.")}
             </p>
           )}
@@ -348,7 +384,7 @@ export default function Discover({
             {rows.slice(0, limit).map((row) => {
               const [id, title, owner, duration] = row;
               const label = channel
-                ? vk
+                ? vk && owner !== "VK Видео"
                   ? "Мосфильм"
                   : owner
                 : providerOf(row);
@@ -384,39 +420,56 @@ export default function Discover({
               );
             })}
           </div>
+          {vk &&
+            q.trim() &&
+            !recent &&
+            !busy &&
+            !end &&
+            rows.length <= limit &&
+            !q.startsWith("https://") && (
+              <button className="new" onClick={() => setPage((p) => p + 1)}>
+                {tr("Показать ещё")} · VK
+              </button>
+            )}
           {rows.length > limit && (
             <button className="new" onClick={() => more(limit + 24)}>
-              {tr("Показать ещё ")}</button>
+              {tr("Показать ещё")}
+            </button>
           )}
           {channel ? (
             <footer>
               <button
                 className={!recent ? "active" : ""}
                 onClick={() => {
+                  setPage(0);
                   type("");
                   toggle(false);
                   mark("Все");
                 }}
               >
                 <Home size={21} />
-                {tr("Главная ")}</button>
+                {tr("Главная")}
+              </button>
               <button onClick={() => open("По ссылке")}>
                 <Link2 size={21} />
-                {tr("По ссылке ")}</button>
+                {tr("По ссылке")}
+              </button>
               <button
                 className={recent ? "active" : ""}
                 onClick={() => {
+                  setPage(0);
                   type("");
                   mark("Все");
                   toggle(true);
                 }}
               >
                 <Clock3 size={21} />
-                {tr("История ")}</button>
+                {tr("История")}
+              </button>
             </footer>
           ) : (
             <small>
-              {tr("Открытые фильмы ·")}{" "}
+              {tr("Открытые фильмы · ")}
               <a
                 target="_blank"
                 rel="noopener"

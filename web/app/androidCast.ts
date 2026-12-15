@@ -42,7 +42,7 @@ export function androidScreen(): Promise<MediaStream> {
         ctx.drawImage(img, 0, 0);
         if (!track) {
           try {
-            const media = canvas.captureStream(7);
+            const media = canvas.captureStream(20);
             track = media.getVideoTracks()[0];
             const stop = track.stop.bind(track);
             track.stop = () => {

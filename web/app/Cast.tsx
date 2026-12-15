@@ -22,7 +22,7 @@ export function Cast({ a, host, stream, video, stop }: any) {
       const v = ref.current;
       if (!v?.videoWidth || !v.videoHeight || v.readyState < 2 || closed)
         return;
-      const ratio = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+      const ratio = Math.min(1, 576 / Math.max(v.videoWidth, v.videoHeight));
       canvas.width = Math.round(v.videoWidth * ratio);
       canvas.height = Math.round(v.videoHeight * ratio);
       canvas.getContext("2d")!.drawImage(v, 0, 0, canvas.width, canvas.height);
@@ -117,11 +117,20 @@ export function Cast({ a, host, stream, video, stop }: any) {
       };
       if (offer) {
         await pc.setRemoteDescription({ type: "offer", sdp: offer });
-        pc.addTrack(track, stream);
+        const sender = pc.addTrack(track, stream);
+        const params = sender.getParameters();
+        if (params.encodings?.length) {
+          params.encodings[0].maxBitrate = links.size > 2 ? 850000 : 1800000;
+          params.encodings[0].maxFramerate = 24;
+          sender.setParameters(params).catch(() => {});
+        }
       } else {
         pc.addTransceiver("video", { direction: "recvonly" });
         pc.ontrack = (e) => {
           if (ref.current) {
+            try {
+              (pc.getReceivers()[0] as any).playoutDelayHint = 0;
+            } catch {}
             ref.current.srcObject = new MediaStream([e.track]);
             e.track.onmute = () => set("Offline");
             e.track.onunmute = () => set("");
@@ -206,9 +215,9 @@ export function Cast({ a, host, stream, video, stop }: any) {
         timer = setTimeout(
           tick,
           relay
-            ? 800
+            ? 95
             : host
-              ? 1500
+              ? 850
               : links.get(id)?.remoteDescription
                 ? 3500
                 : 1100,

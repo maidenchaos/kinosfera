@@ -412,7 +412,7 @@ export function Sources({ open, query, lobby, listed, toggle }: any) {
                 query("");
                 if (
                   navigator.userAgent.includes("Kinosfera/") &&
-                  ["YouTube", "VK Видео"].includes(key)
+                  key === "YouTube"
                 ) {
                   location.assign(
                     key === "YouTube" ? "/pick-youtube" : "/pick-vk",

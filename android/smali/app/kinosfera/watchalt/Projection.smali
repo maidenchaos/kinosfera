@@ -187,7 +187,7 @@ move-result-object v1
 iget v2,v1,Landroid/util/DisplayMetrics;->widthPixels:I
 iget v3,v1,Landroid/util/DisplayMetrics;->heightPixels:I
 iget v4,v1,Landroid/util/DisplayMetrics;->densityDpi:I
-const/16 v5,960
+const/16 v5,864
 if-gt v2,v3,:land
 mul-int v2,v2,v5
 div-int/2addr v2,v3
@@ -267,7 +267,7 @@ invoke-virtual {v7},Landroid/graphics/Bitmap;->recycle()V
 new-instance v1,Ljava/io/ByteArrayOutputStream;
 invoke-direct {v1},Ljava/io/ByteArrayOutputStream;-><init>()V
 sget-object v3,Landroid/graphics/Bitmap$CompressFormat;->JPEG:Landroid/graphics/Bitmap$CompressFormat;
-const/16 v4,65
+const/16 v4,59
 invoke-virtual {v2,v3,v4,v1},Landroid/graphics/Bitmap;->compress(Landroid/graphics/Bitmap$CompressFormat;ILjava/io/OutputStream;)Z
 invoke-virtual {v2},Landroid/graphics/Bitmap;->recycle()V
 invoke-virtual {v1},Ljava/io/ByteArrayOutputStream;->toByteArray()[B
@@ -286,7 +286,7 @@ iput-boolean v1,p0,Lapp/kinosfera/watchalt/Projection;->busy:Z
 invoke-virtual {v0,v2,p0},Landroid/webkit/WebView;->evaluateJavascript(Ljava/lang/String;Landroid/webkit/ValueCallback;)V
 :next
 iget-object v0,p0,Lapp/kinosfera/watchalt/Projection;->handler:Landroid/os/Handler;
-const-wide/16 v1,150
+const-wide/16 v1,48
 invoke-virtual {v0,p0,v1,v2},Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 :done
 .catch Ljava/lang/Exception; {:try .. :done} :err

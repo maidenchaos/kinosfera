@@ -92,7 +92,7 @@ export function Bubble({ m, session, photo, manage }: any) {
           {!!m.isHost && <OwnerBadge />}
           <strong>{mine ? tr("Вы") : m.name}</strong>
           <time>
-            {new Date(m.sent).toLocaleTimeString("ru", {
+            {String(m.id).startsWith("local-")?"… ":null}{new Date(m.sent).toLocaleTimeString("ru", {
               hour: "2-digit",
               minute: "2-digit",
             })}
