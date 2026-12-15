@@ -526,7 +526,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
           Изменить аватар
         </button>
       )}
-      <div className="profileTabs">
+      <a href="/privacy.html" style={{display:"block",textAlign:"center",fontSize:14,color:"#cbb8ff",padding:"12px 0",textDecoration:"underline"}}>Политика конфиденциальности</a><div className="profileTabs">
         {[Settings, Images, UserRound].map((Icon, i) => (
           <button
             key={i}

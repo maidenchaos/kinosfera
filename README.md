@@ -6,7 +6,7 @@
 
 Совместный просмотр видео, голосовой чат и приватные комнаты
 
-[**Открыть в браузере**](https://kino-access-production.up.railway.app/start) · [Все загрузки](https://github.com/maidenchaos/kinosfera/releases/latest) · [Инструкция для разработчиков](#разработка)
+[**Открыть в браузере**](https://kino-access-production.up.railway.app/start) · [Конфиденциальность](https://maidenchaos.github.io/kinosfera/privacy.html) · [Все загрузки](https://github.com/maidenchaos/kinosfera/releases/latest) · [Инструкция для разработчиков](#разработка)
 
 </div>
 

@@ -186,7 +186,7 @@ export default function Social() {
           ) : (
             <h3>Завершите регистрацию Google</h3>
           )}
-          <form onSubmit={submit} key={mode}>
+          <a href="/privacy.html" style={{display:"block",textAlign:"center",fontSize:14,color:"#cbb8ff",padding:"12px 0",textDecoration:"underline"}}>Политика конфиденциальности</a><form onSubmit={submit} key={mode}>
             {mode !== "login" && (
               <label>
                 Имя
