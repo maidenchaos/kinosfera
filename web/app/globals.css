@@ -3425,3 +3425,18 @@ body[data-tint="5"] .sky:after{display:none}
 .swatches span{display:grid;place-items:center;width:100%;height:52px;border-radius:10px}
 .swatches svg{background:white;color:#35225d;border-radius:50%;padding:2px}
 @media(max-width:440px){.hubnav .ksbrand{font-size:21px}.quickPrefs button{width:34px;height:34px}.hubnav .quickPrefs{gap:3px}.profileTabs button{font-size:12px;gap:3px}}
+
+.layout .voice button.gearButton{display:grid;place-items:center;min-height:44px;width:46px;flex:0 0 46px;padding:0;border-radius:14px;background:linear-gradient(140deg,#d9ceff,#ac90ff);border:1px solid #e6deff;color:#241641;box-shadow:0 3px 14px #9673ff40}
+.gearButton:focus-visible,.roomPanel button:focus-visible{outline:3px solid #73f5df;outline-offset:3px}
+.roomPanel{color:#f7f6ff;background:#171728;border:1px solid #ffffff25;border-radius:23px;margin:auto;padding:0;width:min(420px,94vw);max-height:90dvh;box-shadow:0 24px 70px #0007}
+.roomPanel::backdrop{background:#040411aa;backdrop-filter:blur(5px)}
+.roomInner{padding:18px}
+.roomTitle,.roomAccess{display:flex;align-items:center;gap:10px}
+.roomTitle h2{font-size:18px}
+.roomTitle>svg{color:#c7afff}
+.roomTitle button{margin-left:auto;background:#ffffff12;border-radius:50%;width:36px;height:36px}
+.roomAccess{font-size:14px;flex-wrap:wrap;background:#ffffff09;margin:16px 0 12px;border-radius:16px;padding:12px}
+.roomAccess button{margin-left:auto;font-size:13px;border-radius:11px;background:#a589ff24;color:#dacbff;padding:11px}
+.roomPanel .personalMix{margin:0;gap:10px;padding:14px}
+.roomPanel .personalMix label{flex-basis:100%}
+.roomPanel .personalMix input[type=range]{width:0;flex:1}

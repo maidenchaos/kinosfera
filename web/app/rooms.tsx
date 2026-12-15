@@ -360,13 +360,14 @@ function meterFor(ctx: AudioContext, stream: MediaStream) {
     return null;
   }
 }
+import {Settings as Gear} from 'lucide-react'
 export function Voice({
   videoLevel,
   setVideoLevel,
   adjustable,
   a,
   listed,
-  invite,
+  invite,request,
   speakers,
   photo,
   onActive,
@@ -864,7 +865,9 @@ export function Voice({
     }
   }
   const v = live.current;
-  const faces = active
+  const panel=useRef<HTMLDialogElement>(null)
+ const settingsTitle=document.documentElement.lang==='en'?'Room settings':'Настройки комнаты'
+ const faces = active
     ? [
         { peer: v?.peer || "self", name: a.name, muted, isHost: a.host },
         ...peers,
@@ -873,10 +876,7 @@ export function Voice({
   return (
     <>
       <div className="voice">
-        <button onClick={invite}>
-          {listed ? <Globe size={16} /> : <LockKeyhole size={16} />}
-          {listed ? tr("Публичная") : tr("Приватная")}
-        </button>
+        <button type="button" className="gearButton" title={settingsTitle} aria-label={settingsTitle} aria-haspopup="dialog" onClick={()=>panel.current?.showModal()}><Gear size={24} strokeWidth={2.2}/></button>
         {!active ? (
           <button className="talk" onClick={busy ? stop : start}>
             <Mic size={17} />
@@ -952,7 +952,12 @@ export function Voice({
           </button>
         )}
       </div>
-      <div className="personalMix" role="group" aria-label={tr("Личная громкость")}>
+      <dialog ref={panel} className="roomPanel" aria-label={settingsTitle} onClick={e=>{if(e.target===panel.current)panel.current?.close()}}>
+ <div className="roomInner">
+ <div className="roomTitle"><Gear size={22}/><h2>{settingsTitle}</h2><button aria-label={tr('Закрыть')} onClick={()=>panel.current?.close()}><X size={21}/></button></div>
+ <div className="roomAccess">{listed?<Globe size={19}/>:<LockKeyhole size={19}/>}<strong>{listed?tr('Публичная'):tr('Приватная')}</strong>
+ {a.host&&<button onClick={()=>{if(listed||confirm(tr('Открыть всем доступ к видео и истории чата?'))){panel.current?.close();request(listed?'unlist':'publish')}}}>{listed?tr('Сделать приватной'):tr('Сделать публичной')}</button>}</div>
+ <div className="personalMix" role="group" aria-label={tr("Личная громкость")}>
         <span>{tr("Только у меня")}</span>
         <label>
           {tr("Голоса ")}<input
@@ -983,7 +988,8 @@ export function Voice({
           <small>{tr("Этот источник не поддерживает регулировку видео")}</small>
         )}
       </div>
-      {faces.length > 0 && (
+      </div></dialog>
+ {faces.length > 0 && (
         <div className="voiceStrip" aria-label={tr("Участники голосового чата")}>
           {faces.map((p: any, i: number) => (
             <VoiceFace

@@ -555,7 +555,7 @@ export default function Room() {
                       key={String(s.listed)}
                       a={session.current}
                       listed={!!s.listed}
-                      invite={() => open("Пригласить друзей")}
+                      request={request}
                     />
                     {s.finished ? (
                       <NextVideos
