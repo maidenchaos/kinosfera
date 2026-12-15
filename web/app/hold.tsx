@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { useEffect, useRef } from "react";
 export function Hold({ member, name, manage, children }: any) {
   const timer = useRef<any>(null),
@@ -17,8 +19,8 @@ export function Hold({ member, name, manage, children }: any) {
       className="holdFace"
       role="button"
       tabIndex={0}
-      aria-label={"Управление · " + name}
-      title="Удерживайте для управления"
+      aria-label={tr("Управление · ") + name}
+      title={tr("Удерживайте для управления")}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         cancel();

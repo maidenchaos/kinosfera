@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { away, useReturn } from "./background";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -480,12 +482,12 @@ export default function Player({
       {!(youtube && active) && (
         <div className="status">
           <i style={{ background: online ? "#58efb4" : "#ffc660" }} />
-          {online ? "Синхронно" : "Подключение…"}
+          {online ? tr("Синхронно") : tr("Подключение…")}
         </div>
       )}
       {error ? (
         <div className="error">
-          {error}
+          {tr(error)}
           {youtube && (
             <a
               style={{
@@ -497,14 +499,13 @@ export default function Player({
               target="_blank"
               rel="noopener"
             >
-              Открыть на YouTube
-            </a>
+              {tr("Открыть на YouTube ")}</a>
           )}
         </div>
       ) : (
         (!host || !(active && youtube)) &&
         ((host && !s.playing) || blocked) && (
-          <button aria-label="Смотреть" className="big" onClick={toggle}>
+          <button aria-label={tr("Смотреть")} className="big" onClick={toggle}>
             <Play size={35} fill="white" />
           </button>
         )
@@ -513,7 +514,7 @@ export default function Player({
         <div className="controls">
           {host && (
             <input
-              aria-label="Позиция видео"
+              aria-label={tr("Позиция видео")}
               type="range"
               min="0"
               max={duration || 1}
@@ -536,12 +537,12 @@ export default function Player({
           )}
           <div className="row">
             {host && (
-              <button onClick={toggle} aria-label="Пуск или пауза">
+              <button onClick={toggle} aria-label={tr("Пуск или пауза")}>
                 {s.playing ? <Pause fill="white" /> : <Play fill="white" />}
               </button>
             )}
             <button
-              aria-label="Звук"
+              aria-label={tr("Звук")}
               onClick={() => {
                 setVideoLevel(muted ? previous.current : 0);
               }}
@@ -552,7 +553,7 @@ export default function Player({
               {time(current)} <b>/</b> {time(duration)}
             </span>
             <button
-              aria-label="Во весь экран"
+              aria-label={tr("Во весь экран")}
               style={{ marginLeft: "auto" }}
               onClick={() => {
                 expand(!full);

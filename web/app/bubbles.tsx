@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { Hold } from "./hold";
 import { OwnerBadge } from "./ownerBadge";
 import { useEffect, useState } from "react";
@@ -88,7 +90,7 @@ export function Bubble({ m, session, photo, manage }: any) {
       <section className="bubble">
         <span className="stamp">
           {!!m.isHost && <OwnerBadge />}
-          <strong>{mine ? "Вы" : m.name}</strong>
+          <strong>{mine ? tr("Вы") : m.name}</strong>
           <time>
             {new Date(m.sent).toLocaleTimeString("ru", {
               hour: "2-digit",
@@ -135,7 +137,7 @@ export function GifTray({ send, close, toast }: any) {
       <div className="gifGrid">
         <label>
           <Upload size={19} />
-          Свой GIF<small>до 1 МБ</small>
+          {tr("Свой GIF")}<small>{tr("до 1 МБ")}</small>
           <input
             type="file"
             accept="image/gif"
@@ -146,14 +148,14 @@ export function GifTray({ send, close, toast }: any) {
         {labels.map((label, i) => (
           <button
             key={i}
-            aria-label={"Отправить GIF «" + label + "»"}
+            aria-label={tr("Отправить GIF «") + tr(label) + "»"}
             onClick={() => send({ gif: i })}
           >
-            <img src={gif(i)} alt={label} />
+            <img src={gif(i)} alt={tr(label)} />
           </button>
         ))}
       </div>
-      <button className="gifClose" aria-label="Закрыть GIF" onClick={close}>
+      <button className="gifClose" aria-label={tr("Закрыть GIF")} onClick={close}>
         <X size={17} />
       </button>
     </div>

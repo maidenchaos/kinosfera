@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -65,8 +67,7 @@ export default function DesktopPip({ children }: { children: ReactNode }) {
     <>
       <div className="screen" style={{ display: "grid", placeItems: "center" }}>
         <button className="primary" onClick={() => pip.close()}>
-          Вернуть видео во вкладку
-        </button>
+          {tr("Вернуть видео во вкладку ")}</button>
       </div>
       {createPortal(children, pip.document.body)}
     </>

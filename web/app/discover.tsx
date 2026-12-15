@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { useEffect, useMemo, useState } from "react";
 import movies from "./movies.json";
 import extras from "./mosfilm.json";
@@ -218,8 +220,8 @@ export default function Discover({
             maxLength={1024}
             placeholder={
               channel
-                ? "Поиск в " + only + " или ссылка"
-                : "Фильм, режиссёр или год"
+                ? tr("Поиск в ") + only + tr(" или ссылка")
+                : tr("Фильм, режиссёр или год")
             }
             value={q}
             onChange={(e) => {
@@ -231,7 +233,7 @@ export default function Discover({
           {q && (
             <button
               type="button"
-              aria-label="Очистить запрос"
+              aria-label={tr("Очистить запрос")}
               onClick={() => type("")}
             >
               <X size={17} />
@@ -240,7 +242,7 @@ export default function Discover({
         </label>
         {channel ? (
           <button
-            aria-label={"Искать в " + only}
+            aria-label={tr("Искать в ") + only}
             type="submit"
             className="findbtn"
             disabled={!q.trim()}
@@ -272,19 +274,19 @@ export default function Discover({
                   more(18);
                 }}
               >
-                {t}
+                {tr(t)}
               </button>
             ))}
           </div>
           <div className="feedmeta">
             <span>
               {recent
-                ? "История"
+                ? tr("История")
                 : q
-                  ? "Результаты"
+                  ? tr("Результаты")
                   : vk
-                    ? "Фильмы «Мосфильма»"
-                    : "Рекомендации"}
+                    ? tr("Фильмы «Мосфильма»")
+                    : tr("Рекомендации")}
             </span>
             <button
               onClick={() =>
@@ -293,7 +295,7 @@ export default function Discover({
                   : searchService(only, q)
               }
             >
-              {q ? "Больше на " : "Открыть "}
+              {q ? tr("Больше на ") : tr("Открыть ")}
               {only}
               <ExternalLink size={15} />
             </button>
@@ -311,7 +313,7 @@ export default function Discover({
                   more(18);
                 }}
               >
-                {t}
+                {tr(t)}
               </button>
             ))}
           </div>
@@ -323,25 +325,23 @@ export default function Discover({
         <>
           {!channel && !q && !only && (
             <p className="cataloghint">
-              Выберите площадку или введите название для поиска по нескольким
-              источникам. Кинотеатры открываются отдельно от общего плеера.
-            </p>
+              {tr("Выберите площадку или введите название для поиска по нескольким источникам. Кинотеатры открываются отдельно от общего плеера. ")}</p>
           )}
           {busy && <div className="progressline" />}
-          {err && <p>{err}</p>}
+          {err && <p>{tr(err)}</p>}
           {!rows.length && !busy && (
             <p>
               {recent
-                ? "Здесь появятся выбранные видео."
+                ? tr("Здесь появятся выбранные видео.")
                 : q.startsWith("https://")
-                  ? "Нажмите кнопку поиска, чтобы добавить видео."
+                  ? tr("Нажмите кнопку поиска, чтобы добавить видео.")
                   : channel
-                    ? "В подборке нет совпадений. Попробуйте поиск на " +
+                    ? tr("В подборке нет совпадений. Попробуйте поиск на ") +
                       only +
                       "."
                     : q
-                      ? "Совпадений нет. Попробуйте Google или выберите другой источник."
-                      : "Введите название фильма для поиска."}
+                      ? tr("Совпадений нет. Попробуйте Google или выберите другой источник.")
+                      : tr("Введите название фильма для поиска.")}
             </p>
           )}
           <div className="grid">
@@ -372,7 +372,7 @@ export default function Discover({
                     <div>
                       <strong>{title}</strong>
                       <small>
-                        {label}
+                        {tr(label)}
                         {!channel && label === "YouTube" ? " · " + owner : ""}
                         {(vk || label === "Internet Archive") && row[5]
                           ? " · " + row[5]
@@ -386,8 +386,7 @@ export default function Discover({
           </div>
           {rows.length > limit && (
             <button className="new" onClick={() => more(limit + 24)}>
-              Показать ещё
-            </button>
+              {tr("Показать ещё ")}</button>
           )}
           {channel ? (
             <footer>
@@ -400,12 +399,10 @@ export default function Discover({
                 }}
               >
                 <Home size={21} />
-                Главная
-              </button>
+                {tr("Главная ")}</button>
               <button onClick={() => open("По ссылке")}>
                 <Link2 size={21} />
-                По ссылке
-              </button>
+                {tr("По ссылке ")}</button>
               <button
                 className={recent ? "active" : ""}
                 onClick={() => {
@@ -415,12 +412,11 @@ export default function Discover({
                 }}
               >
                 <Clock3 size={21} />
-                История
-              </button>
+                {tr("История ")}</button>
             </footer>
           ) : (
             <small>
-              Открытые фильмы ·{" "}
+              {tr("Открытые фильмы ·")}{" "}
               <a
                 target="_blank"
                 rel="noopener"

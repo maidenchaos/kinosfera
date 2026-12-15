@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { useEffect, useState } from "react";
 const alphabet = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
 const letters =
@@ -78,15 +80,12 @@ export default function Cinema({ termFromParent, platform }: any) {
     return (
       <>
         <button className="all" onClick={() => view("")}>
-          Вернуться к поиску
-        </button>
+          {tr("Вернуться к поиску ")}</button>
         <p>
-          {new URL(url).hostname} · Просмотр отдельно от комнаты. Если кинотеатр
-          блокирует встроенную страницу, выберите «Фильмы».
-        </p>
+          {new URL(url).hostname} {tr("· Просмотр отдельно от комнаты. Если кинотеатр блокирует встроенную страницу, выберите «Фильмы». ")}</p>
         <div className="theatre">
           <iframe
-            title="Кинотеатр"
+            title={tr("Кинотеатр")}
             src={url}
             allow="fullscreen; encrypted-media; picture-in-picture"
             sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
@@ -109,7 +108,7 @@ export default function Cinema({ termFromParent, platform }: any) {
         <input
           autoFocus
           value={q}
-          placeholder="Название или номер Кинопоиска"
+          placeholder={tr("Название или номер Кинопоиска")}
           onChange={(e) => {
             set(e.target.value);
             more(12);
@@ -127,10 +126,7 @@ export default function Cinema({ termFromParent, platform }: any) {
           ))}
       </div>
       <p>
-        Страница кинотеатра откроется внутри Киносферы. Возможны ограничения на
-        встраивание и просмотр по подписке. Для синхронного просмотра выберите
-        «Фильмы».
-      </p>
+        {tr("Страница кинотеатра откроется внутри Киносферы. Возможны ограничения на встраивание и просмотр по подписке. Для синхронного просмотра выберите «Фильмы». ")}</p>
       <div className="results">
         {(!platform || platform === "Кинопоиск") &&
           picks
@@ -146,8 +142,8 @@ export default function Cinema({ termFromParent, platform }: any) {
                 target="_blank"
                 rel="noopener"
               >
-                <small>Кинопоиск</small>
-                {t}
+                <small>{tr("Кинопоиск")}</small>
+                {tr(t)}
               </a>
             ))}
         {(!platform || platform === "Кинопоиск") &&
@@ -158,8 +154,8 @@ export default function Cinema({ termFromParent, platform }: any) {
               rel="noopener"
               href={"https://www.kinopoisk.ru/" + k + "/" + id + "/"}
             >
-              <small>Кинопоиск</small>
-              {k === "film" ? "Фильм" : "Сериал"} № {id}
+              <small>{tr("Кинопоиск")}</small>
+              {k === "film" ? tr("Фильм") : tr("Сериал")} № {id}
             </a>
           ))}
         {(!platform || platform === "Иви") &&
@@ -170,7 +166,7 @@ export default function Cinema({ termFromParent, platform }: any) {
               rel="noopener"
               href={"https://www.ivi.ru/watch/" + x}
             >
-              <small>Иви</small>
+              <small>{tr("Иви")}</small>
               {x.replaceAll("-", " ")}
             </a>
           ))}
@@ -178,14 +174,10 @@ export default function Cinema({ termFromParent, platform }: any) {
       {(((!platform || platform === "Иви") && hits.length > limit) ||
         ((!platform || platform === "Кинопоиск") && kp.length >= limit)) && (
         <button className="new" onClick={() => more(limit + 24)}>
-          Показать ещё
-        </button>
+          {tr("Показать ещё ")}</button>
       )}
       <p>
-        Иви — поиск по адресу страницы и номеру. Кинопоиск — по номеру и
-        названиям из подборки. Если фильма нет в списке, нажмите название
-        кинотеатра выше.
-      </p>
+        {tr("Иви — поиск по адресу страницы и номеру. Кинопоиск — по номеру и названиям из подборки. Если фильма нет в списке, нажмите название кинотеатра выше. ")}</p>
     </div>
   );
 }

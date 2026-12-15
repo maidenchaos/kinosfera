@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { away, useReturn } from "./background";
 import { useEffect, useRef, useState } from "react";
 import { source } from "./sources";
@@ -159,15 +161,13 @@ export default function External({
         <div className="watchOnly" onContextMenu={(e) => e.preventDefault()}>
           {(vk || ru) && !!s.playing && !running && (
             <button onClick={() => send("play")}>
-              Подключиться к просмотру
-            </button>
+              {tr("Подключиться к просмотру ")}</button>
           )}
         </div>
       )}
       {problem && (
         <div className="error">
-          Источник не разрешил воспроизведение. Выберите другое видео.
-        </div>
+          {tr("Источник не разрешил воспроизведение. Выберите другое видео. ")}</div>
       )}
     </div>
   );

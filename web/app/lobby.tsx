@@ -1,4 +1,7 @@
 "use client";
+
+import {tr} from './locale'
+import Preferences from './Preferences'
 import { useState, useEffect } from "react";
 import { Inbox } from "./rooms";
 import { account } from "./social";
@@ -66,8 +69,7 @@ function Brand() {
   return (
     <div className="ksbrand">
       <img src="/logo.svg" alt="" />
-      киносфера
-    </div>
+      {tr("киносфера ")}</div>
   );
 }
 export function Lobby({
@@ -171,18 +173,17 @@ export function Lobby({
       <div className="sky" />
       <div className="homebox">
         <div className="hubnav">
-          <button aria-label="Ваш профиль" onClick={() => open("Ваш профиль")}>
+          <button aria-label={tr("Ваш профиль")} onClick={() => open("Ваш профиль")}>
             <Avatar name={name} photo={photo} />
           </button>
-          <Brand />
-          <button
+          <Brand/><div className="quickPrefs"><button
             className="friendsShortcut"
-            title="Друзья и заявки"
-            aria-label="Друзья"
+            title={tr("Друзья и заявки")}
+            aria-label={tr("Друзья")}
             onClick={() => open("Аккаунт и друзья")}
           >
             <UserRoundPlus size={25} />
-          </button>
+          </button><button aria-label={tr("Настройки")} onClick={()=>open("Настройки")}><Settings size={21}/></button></div>
         </div>
         <form
           className="glassSearch"
@@ -193,13 +194,13 @@ export function Lobby({
         >
           <Search />
           <input
-            placeholder="Поиск комнат и фильмов"
+            placeholder={tr("Поиск комнат и фильмов")}
             value={search}
             onChange={(e) => query(e.target.value)}
           />
           {search ? (
             <button
-              aria-label="Очистить"
+              aria-label={tr("Очистить")}
               type="button"
               onClick={() => query("")}
             >
@@ -207,7 +208,7 @@ export function Lobby({
             </button>
           ) : (
             <button
-              aria-label="Источники"
+              aria-label={tr("Источники")}
               type="button"
               onClick={() => open("Источники")}
             >
@@ -218,13 +219,11 @@ export function Lobby({
         <div className="homeActions">
           <button onClick={() => open("Источники")}>
             <Plus />
-            Создать комнату
-            <ChevronRight />
+            {tr("Создать комнату ")}<ChevronRight />
           </button>
           <button onClick={() => open("Войти в комнату")}>
             <Link2 />
-            По приглашению
-            <ChevronRight />
+            {tr("По приглашению ")}<ChevronRight />
           </button>
         </div>
         <Inbox />
@@ -236,22 +235,20 @@ export function Lobby({
               onClick={() => select(t)}
             >
               {i ? <History size={17} /> : <Globe size={17} />}
-              {t}
+              {tr(t)}
             </button>
           ))}
         </div>
         {search.trim() && (
           <button className="websearch" onClick={() => open("Фильмы")}>
             <Search size={17} />
-            Искать «{search.slice(0, 32)}» в интернете
-          </button>
+            {tr("Искать «")}{search.slice(0, 32)}{tr("» в интернете ")}</button>
         )}
         {tab === "Лобби" && (
           <div className="groupTitle">
             <span>
               <Radio size={18} />
-              Публичные комнаты
-            </span>
+              {tr("Публичные комнаты ")}</span>
             <em>{items.length}</em>
           </div>
         )}
@@ -260,12 +257,12 @@ export function Lobby({
         ) : (
           <div className="quiet">
             {search
-              ? "Комнат с таким названием нет"
+              ? tr("Комнат с таким названием нет")
               : tab !== "Лобби"
-                ? "Здесь появятся комнаты, в которые вы заходили."
+                ? tr("Здесь появятся комнаты, в которые вы заходили.")
                 : failed
-                  ? "Не удалось загрузить список комнат."
-                  : "Сейчас нет открытых комнат. Начните сеанс с помощью «+»."}
+                  ? tr("Не удалось загрузить список комнат.")
+                  : tr("Сейчас нет открытых комнат. Начните сеанс с помощью «+».")}
           </div>
         )}
         {tab === "Лобби" && list.length > 0 && (
@@ -273,9 +270,8 @@ export function Lobby({
             <div className="groupTitle">
               <span>
                 <Popcorn size={18} />
-                Начать просмотр
-              </span>
-              <button onClick={() => open("Фильмы")}>Все фильмы</button>
+                {tr("Начать просмотр ")}</span>
+              <button onClick={() => open("Фильмы")}>{tr("Все фильмы")}</button>
             </div>
             <div className="streams">
               {list.map((f: any) => entry({ title: f[1], video: f[0] }))}
@@ -290,12 +286,11 @@ export function Lobby({
               past([]);
             }}
           >
-            Очистить историю на устройстве
-          </button>
+            {tr("Очистить историю на устройстве ")}</button>
         )}
         <button
           className="fab"
-          aria-label="Выбрать источник"
+          aria-label={tr("Выбрать источник")}
           onClick={() => {
             query("");
             open("Источники");
@@ -324,10 +319,10 @@ export function Sources({ open, query, lobby, listed, toggle }: any) {
   return (
     <div className="chooseSource">
       <div className="sheetHead">
-        <button aria-label="Назад" onClick={() => open("")}>
+        <button aria-label={tr("Назад")} onClick={() => open("")}>
           <ArrowLeft />
         </button>
-        <h2>Выберите источник</h2>
+        <h2>{tr("Выберите источник")}</h2>
         <i />
       </div>
       <form
@@ -340,7 +335,7 @@ export function Sources({ open, query, lobby, listed, toggle }: any) {
       >
         <Search />
         <input
-          placeholder="Поиск"
+          placeholder={tr("Поиск")}
           value={q}
           onChange={(e) => type(e.target.value)}
         />
@@ -355,20 +350,20 @@ export function Sources({ open, query, lobby, listed, toggle }: any) {
                 onClick={() => toggle(!i)}
               >
                 {i ? <LockKeyhole size={17} /> : <Globe size={17} />}
-                {t}
+                {tr(t)}
               </button>
             ))}
           </div>
           <p>
             {listed
-              ? "Комната и чат доступны всем в лобби."
-              : "Только для приглашённых аккаунтов. Выберите друзей в комнате через «Пригласить»."}
+              ? tr("Комната и чат доступны всем в лобби.")
+              : tr("Только для приглашённых аккаунтов. Выберите друзей в комнате через «Пригласить».")}
           </p>
         </>
       )}
       <div className="providers">
         {entries
-          .filter(([label]) => label.toLowerCase().includes(q.toLowerCase()))
+          .filter(([label]) => tr(label).toLowerCase().includes(q.toLowerCase()))
           .map(([label, key, Icon]) => (
             <button
               key={key}
@@ -393,10 +388,9 @@ export function Sources({ open, query, lobby, listed, toggle }: any) {
                 </b>
               ) : key === "VK Видео" ? (
                 <b>
-                  <span>VK</span> Видео
-                </b>
+                  <span>VK</span> {tr("Видео ")}</b>
               ) : (
-                <b>{label}</b>
+                <b>{tr(label)}</b>
               )}
             </button>
           ))}
@@ -410,7 +404,7 @@ export function Sources({ open, query, lobby, listed, toggle }: any) {
           }}
         >
           <Search />
-          Найти фильм «{q}»
+          {tr("Найти фильм «")}{q}»
         </button>
       )}
     </div>
@@ -424,8 +418,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
     [draft, type] = useState(name),
     [pics, photos] = useState<string[]>(saved(galleryKey, [])),
     [avatar, pick] = useState(photo),
-    [problem, fail] = useState(""),
-    [theme, paint] = useState(saved("theme", 0));
+    [problem, fail] = useState("");
   const rows = saved("public-recents", []);
   async function add(file?: File) {
     if (!file) return;
@@ -479,8 +472,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
       save("bio", bio);
       save(galleryKey, pics);
       if (!me) save("avatar", avatar);
-      save("theme", theme);
-      document.body.dataset.tint = String(theme);
+      
       update(draft.trim(), avatar);
       open("");
     } catch {
@@ -496,7 +488,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
         <button
           onClick={() => go(1)}
           className="editPic"
-          aria-label="Выбрать аватар"
+          aria-label={tr("Выбрать аватар")}
         >
           <Avatar name={draft || "Г"} photo={avatar} />
           <i>
@@ -506,27 +498,25 @@ export function Profile({ me, open, name, photo, update, films }: any) {
         <div>
           <h2>{draft || "Гость"}</h2>
           <span>
-            <i />В сети
-          </span>
+            <i />{tr("В сети ")}</span>
         </div>
-        <button aria-label="Закрыть" onClick={() => open("")}>
+        <button aria-label={tr("Закрыть")} onClick={() => open("")}>
           <X />
         </button>
       </div>
       <button className="friendEntry" onClick={() => open("Аккаунт и друзья")}>
         <Users size={20} />
         {me
-          ? "@" + me.username + " · Друзья и заявки"
-          : "Войти или зарегистрироваться"}
+          ? "@" + me.username + tr(" · Друзья и заявки")
+          : tr("Войти или зарегистрироваться")}
         <ChevronRight size={18} />
       </button>
       {tab !== 1 && (
         <button className="editAvatar" onClick={() => go(1)}>
           <Camera size={17} />
-          Изменить аватар
-        </button>
+          {tr("Изменить аватар ")}</button>
       )}
-      <a href="/privacy.html" style={{display:"block",textAlign:"center",fontSize:14,color:"#cbb8ff",padding:"12px 0",textDecoration:"underline"}}>Политика конфиденциальности</a><div className="profileTabs">
+      <div className="profileTabs">
         {[Settings, Images, UserRound].map((Icon, i) => (
           <button
             key={i}
@@ -534,7 +524,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
             onClick={() => go(i)}
           >
             <Icon size={16} />
-            {["Настройки", "Галерея", "Профиль"][i]}
+            {tr(["Настройки", "Галерея", "Профиль"][i])}
           </button>
         ))}
       </div>
@@ -542,8 +532,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
         <>
           <label className="cap">
             <UserRound />
-            Имя в чате
-          </label>
+            {tr("Имя в чате ")}</label>
           <input
             readOnly={!!me}
             maxLength={24}
@@ -552,11 +541,10 @@ export function Profile({ me, open, name, photo, update, films }: any) {
           />
           <label className="cap">
             <Text />
-            Биография
-          </label>
+            {tr("Биография ")}</label>
           <textarea
             rows={2}
-            placeholder="Расскажите о себе…"
+            placeholder={tr("Расскажите о себе…")}
             value={bio}
             maxLength={240}
             onChange={(e) => write(e.target.value)}
@@ -566,8 +554,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
       {tab === 1 && (
         <label className="editAvatar">
           <Plus size={18} />
-          Загрузить фото
-          <input
+          {tr("Загрузить фото ")}<input
             hidden
             type="file"
             accept="image/*"
@@ -583,8 +570,8 @@ export function Profile({ me, open, name, photo, update, films }: any) {
         <>
           <div className="cap">
             <Images />
-            Галерея ({pics.length})
-            <button aria-label="Открыть галерею" onClick={() => go(1)}>
+            {tr("Галерея (")}{pics.length})
+            <button aria-label={tr("Открыть галерею")} onClick={() => go(1)}>
               <ChevronRight />
             </button>
           </div>
@@ -592,7 +579,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
             <label>
               <Plus size={27} />
               <input
-                aria-label="Добавить фото"
+                aria-label={tr("Добавить фото")}
                 type="file"
                 accept="image/*"
                 onChange={(e) => add(e.target.files?.[0])}
@@ -600,14 +587,14 @@ export function Profile({ me, open, name, photo, update, films }: any) {
             </label>
             {pics.map((url, i) => (
               <div key={i}>
-                <button aria-label="Выбрать фото" onClick={() => pick(url)}>
+                <button aria-label={tr("Выбрать фото")} onClick={() => pick(url)}>
                   <img src={url} alt="" />
                   {avatar === url && <Check />}
                 </button>
                 {tab === 1 && (
                   <button
                     className="remove"
-                    aria-label="Удалить фото"
+                    aria-label={tr("Удалить фото")}
                     onClick={() => {
                       photos(pics.filter((_, n) => n !== i));
                       if (avatar === url) pick("");
@@ -622,10 +609,8 @@ export function Profile({ me, open, name, photo, update, films }: any) {
           {tab === 1 && (
             <>
               <p>
-                Выберите фото для аватара. Галерея хранит восемь последних
-                снимков на этом устройстве.
-              </p>
-              <div className="cap">Аватары из фильмов</div>
+                {tr("Выберите фото для аватара. Галерея хранит восемь последних снимков на этом устройстве. ")}</p>
+              <div className="cap">{tr("Аватары из фильмов")}</div>
               <div className="photos album">
                 {films.slice(0, 6).map((f: any) => (
                   <button
@@ -638,8 +623,7 @@ export function Profile({ me, open, name, photo, update, films }: any) {
                 ))}
               </div>
               <button className="clearHistory" onClick={() => pick("")}>
-                Использовать инициал
-              </button>
+                {tr("Использовать инициал ")}</button>
             </>
           )}
         </>
@@ -648,39 +632,27 @@ export function Profile({ me, open, name, photo, update, films }: any) {
         <>
           <div className="cap">
             <ChartColumn />
-            Статистика на устройстве
-          </div>
+            {tr("Статистика на устройстве ")}</div>
           <div className="stats">
             <div>
-              Недавние комнаты<b>{rows.length}</b>
+              {tr("Недавние комнаты")}<b>{rows.length}</b>
             </div>
             <div>
-              Источники
-              <b>{new Set(rows.map((x: any) => source(x.video))).size}</b>
+              {tr("Источники ")}<b>{new Set(rows.map((x: any) => source(x.video))).size}</b>
             </div>
           </div>
         </>
       )}
-      {tab === 0 && (
-        <>
-          <div className="cap">Оформление лобби</div>
-          {["Звёздная ночь", "Северное сияние", "Сумерки"].map((title, i) => (
-            <button key={i} className="privacy" onClick={() => paint(i)}>
-              {title}
-              {theme === i && <Check />}
-            </button>
-          ))}
-        </>
-      )}
+      {tab===0&&<Preferences/>}{tab!==0&&<>
       <p>
         {me
-          ? "Аватар виден в поиске друзей и заявках. Остальные фото и биография остаются на устройстве."
-          : "В гостевом режиме аватар сохраняется на этом устройстве."}
+          ? tr("Аватар виден в поиске друзей и заявках. Остальные фото и биография остаются на устройстве.")
+          : tr("В гостевом режиме аватар сохраняется на этом устройстве.")}
       </p>
-      {problem && <p role="alert">{problem}</p>}
+      {problem && <p role="alert">{tr(problem)}</p>}
       <button className="saveMe" disabled={busy} onClick={apply}>
-        {busy ? "Подождите…" : "Сохранить"}
-      </button>
+        {busy ? tr("Подождите…") : tr("Сохранить")}
+      </button></>}
     </div>
   );
 }

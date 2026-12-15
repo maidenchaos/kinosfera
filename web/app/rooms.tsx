@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { invitation } from "./domain";
 import { useLevel } from "./levels";
 import { audible, updateListening } from "./listening";
@@ -53,7 +55,7 @@ export function Inbox() {
   }, []);
   return rooms.length ? (
     <div className="inbox">
-      <h3>Приглашения · {rooms.length}</h3>
+      <h3>{tr("Приглашения · ")}{rooms.length}</h3>
       {rooms.map((r) => (
         <div key={r.id}>
           <a href={"/?room=" + r.id}>
@@ -61,12 +63,12 @@ export function Inbox() {
             <span>
               @{r.sender} · {r.title}
             </span>
-            <b>Войти</b>
+            <b>{tr("Войти")}</b>
           </a>
           <button
-            aria-label="Отклонить приглашение"
+            aria-label={tr("Отклонить приглашение")}
             onClick={async () => {
-              if (confirm("Отказаться от доступа к комнате?")) {
+              if (confirm(tr("Отказаться от доступа к комнате?"))) {
                 await account("decline", { username: r.id });
                 set(rooms.filter((x) => x.id !== r.id));
               }
@@ -112,7 +114,7 @@ export function Invites({ a, host, listed, request, me, open }: any) {
   async function editLink(remove: boolean) {
     if (
       remove &&
-      !confirm("Закрыть доступ по ссылке для всех, кто её получил?")
+      !confirm(tr("Закрыть доступ по ссылке для всех, кто её получил?"))
     )
       return;
     wait(true);
@@ -131,7 +133,7 @@ export function Invites({ a, host, listed, request, me, open }: any) {
       await navigator.clipboard.writeText(url);
       warn("Ссылка скопирована");
     } catch {
-      prompt("Скопируйте приглашение", url);
+      prompt(tr("Скопируйте приглашение"), url);
     }
   }
   async function change(recipient: string, remove: boolean) {
@@ -150,11 +152,11 @@ export function Invites({ a, host, listed, request, me, open }: any) {
   }
   return (
     <div className="social">
-      <h3>{listed ? "Публичная комната" : "Приватная комната"}</h3>
+      <h3>{listed ? tr("Публичная комната") : tr("Приватная комната")}</h3>
       <p>
         {listed
-          ? "Видна в лобби. Войти может любой пользователь."
-          : "Комната скрыта из лобби. Вход по приглашению или действующей ссылке."}
+          ? tr("Видна в лобби. Войти может любой пользователь.")
+          : tr("Комната скрыта из лобби. Вход по приглашению или действующей ссылке.")}
       </p>
       {host && (
         <button
@@ -162,29 +164,26 @@ export function Invites({ a, host, listed, request, me, open }: any) {
           onClick={() => {
             if (
               listed ||
-              confirm("Открыть всем доступ к видео и истории чата?")
+              confirm(tr("Открыть всем доступ к видео и истории чата?"))
             )
               request(listed ? "unlist" : "publish");
           }}
         >
-          {listed ? "Сделать приватной" : "Сделать публичной"}
+          {listed ? tr("Сделать приватной") : tr("Сделать публичной")}
         </button>
       )}
       {host && !listed && (
         <>
-          <h3>Вход по ссылке</h3>
+          <h3>{tr("Вход по ссылке")}</h3>
           <p>
-            Любой, кто получит ссылку, сможет войти без регистрации и читать
-            историю чата.
-          </p>
+            {tr("Любой, кто получит ссылку, сможет войти без регистрации и читать историю чата. ")}</p>
           {url && link.expires > Date.now() ? (
             <>
               <p>
-                Действует до {new Date(link.expires).toLocaleString("ru-RU")}
+                {tr("Действует до ")}{new Date(link.expires).toLocaleString(document.documentElement.lang)}
               </p>
               <button className="new" disabled={busy} onClick={copyLink}>
-                Скопировать ссылку
-              </button>
+                {tr("Скопировать ссылку ")}</button>
               <button
                 className="new"
                 disabled={busy}
@@ -197,19 +196,17 @@ export function Invites({ a, host, listed, request, me, open }: any) {
                     });
                   } catch (e: any) {
                     if (e.name !== "AbortError")
-                      prompt("Отправьте ссылку друзьям", url);
+                      prompt(tr("Отправьте ссылку друзьям"), url);
                   }
                 }}
               >
-                Поделиться ссылкой
-              </button>
+                {tr("Поделиться ссылкой ")}</button>
               <button
                 className="new"
                 disabled={busy}
                 onClick={() => editLink(true)}
               >
-                Отозвать ссылку
-              </button>
+                {tr("Отозвать ссылку ")}</button>
             </>
           ) : (
             <button
@@ -217,8 +214,7 @@ export function Invites({ a, host, listed, request, me, open }: any) {
               disabled={busy || !link}
               onClick={() => editLink(false)}
             >
-              Создать ссылку на 24 часа
-            </button>
+              {tr("Создать ссылку на 24 часа ")}</button>
           )}
         </>
       )}
@@ -230,17 +226,16 @@ export function Invites({ a, host, listed, request, me, open }: any) {
               await navigator.clipboard.writeText(invitation(a.room));
               warn("Ссылка скопирована");
             } catch {
-              prompt("Ссылка на комнату", invitation(a.room));
+              prompt(tr("Ссылка на комнату"), invitation(a.room));
             }
           }}
         >
-          Скопировать ссылку
-        </button>
+          {tr("Скопировать ссылку ")}</button>
       )}
       {host && (
         <>
-          <h3>Пригласить друзей</h3>
-          <p>Приглашение появится в лобби друга.</p>
+          <h3>{tr("Пригласить друзей")}</h3>
+          <p>{tr("Приглашение появится в лобби друга.")}</p>
           {Array.from(
             new Set([...friends.map((f) => f.username), ...sent]),
           ).map((u) => (
@@ -253,20 +248,19 @@ export function Invites({ a, host, listed, request, me, open }: any) {
                 disabled={busy}
                 onClick={() => change(u, sent.includes(u))}
               >
-                {sent.includes(u) ? "Отозвать" : "Пригласить"}
+                {sent.includes(u) ? tr("Отозвать") : tr("Пригласить")}
               </button>
             </div>
           ))}
           <button className="new" onClick={() => open("Аккаунт и друзья")}>
-            {me ? "Найти друзей" : "Войти, чтобы пригласить друзей"}
+            {me ? tr("Найти друзей") : tr("Войти, чтобы пригласить друзей")}
           </button>
         </>
       )}
-      {!host && !listed && <p>Приглашения отправляет владелец.</p>}
-      {err && <p role="status">{err}</p>}
+      {!host && !listed && <p>{tr("Приглашения отправляет владелец.")}</p>}
+      {err && <p role="status">{tr(err)}</p>}
       <a className="new" href="/">
-        Вернуться в лобби
-      </a>
+        {tr("Вернуться в лобби ")}</a>
     </div>
   );
 }
@@ -315,7 +309,7 @@ function VoiceFace({ a, p, local, photo, session, manage, quiet }: any) {
   return (
     <div
       className="voiceFace"
-      title={p.name + (p.muted ? " · микрофон выключен" : "")}
+      title={p.name + (p.muted ? tr(" · микрофон выключен") : "")}
     >
       <Hold member={p.member} name={p.name} manage={!local && manage}>
         <span className="voiceRing" ref={ring}>
@@ -324,19 +318,19 @@ function VoiceFace({ a, p, local, photo, session, manage, quiet }: any) {
             {src ? <img alt="" src={src} /> : p.name.slice(0, 1).toUpperCase()}
           </span>
           {quiet ? (
-            <i className="localQuiet" aria-label="Личный мут">
+            <i className="localQuiet" aria-label={tr("Личный мут")}>
               <VolumeX size={12} />
             </i>
           ) : (
             !!p.muted && (
-              <i aria-label="Микрофон выключен">
+              <i aria-label={tr("Микрофон выключен")}>
                 <MicOff size={12} />
               </i>
             )
           )}
         </span>
       </Hold>
-      <b>{label}</b>
+      <b>{local?tr(label):label}</b>
     </div>
   );
 }
@@ -881,12 +875,12 @@ export function Voice({
       <div className="voice">
         <button onClick={invite}>
           {listed ? <Globe size={16} /> : <LockKeyhole size={16} />}
-          {listed ? "Публичная" : "Приватная"}
+          {listed ? tr("Публичная") : tr("Приватная")}
         </button>
         {!active ? (
           <button className="talk" onClick={busy ? stop : start}>
             <Mic size={17} />
-            {busy ? "Отменить" : "Голосовой чат"}
+            {busy ? tr("Отменить") : tr("Голосовой чат")}
           </button>
         ) : (
           <>
@@ -903,13 +897,13 @@ export function Voice({
             >
               {muted ? <MicOff size={17} /> : <Mic size={17} />}
               {silenced
-                ? "Мут от владельца"
+                ? tr("Мут от владельца")
                 : muted
-                  ? "Включить микрофон"
-                  : "Выключить микрофон"}
+                  ? tr("Включить микрофон")
+                  : tr("Выключить микрофон")}
             </button>
             <button
-              aria-label="Выйти из голосового чата"
+              aria-label={tr("Выйти из голосового чата")}
               style={{ background: "#9d3051" }}
               onClick={stop}
             >
@@ -920,12 +914,12 @@ export function Voice({
         <label className="micChoice">
           <Mic size={15} />
           <select
-            aria-label="Выбор микрофона"
+            aria-label={tr("Выбор микрофона")}
             value={selected}
             disabled={busy || switching}
             onChange={(e) => switchMic(e.target.value)}
           >
-            <option value="">Системный микрофон</option>
+            <option value="">{tr("Системный микрофон")}</option>
             {inputs.map((device, i) => (
               <option value={device.deviceId} key={device.deviceId}>
                 {device.label || "Микрофон " + (i + 1)}
@@ -937,7 +931,7 @@ export function Voice({
         {active &&
           peers.length > 0 &&
           (relay ? (
-            <small>Резервная голосовая связь</small>
+            <small>{tr("Резервная голосовая связь")}</small>
           ) : (
             <button
               onClick={() => {
@@ -945,8 +939,7 @@ export function Voice({
                 fallback(live.current);
               }}
             >
-              Нет звука? Через сервер
-            </button>
+              {tr("Нет звука? Через сервер ")}</button>
           ))}
         {msg && (
           <button
@@ -955,20 +948,19 @@ export function Voice({
               resumeSound();
             }}
           >
-            {msg}
+            {tr(msg)}
           </button>
         )}
       </div>
-      <div className="personalMix" role="group" aria-label="Личная громкость">
-        <span>Только у меня</span>
+      <div className="personalMix" role="group" aria-label={tr("Личная громкость")}>
+        <span>{tr("Только у меня")}</span>
         <label>
-          Голоса
-          <input
+          {tr("Голоса ")}<input
             type="range"
             min="0"
             max="200"
             step="1"
-            aria-label="Громкость голосов"
+            aria-label={tr("Громкость голосов")}
             value={gain}
             onChange={(e) => setGain(+e.target.value)}
           />
@@ -976,24 +968,23 @@ export function Voice({
         </label>
         {adjustable ? (
           <label>
-            Видео
-            <input
+            {tr("Видео ")}<input
               type="range"
               min="0"
               max="100"
               step="1"
-              aria-label="Громкость видео"
+              aria-label={tr("Громкость видео")}
               value={videoLevel ?? 100}
               onChange={(e) => setVideoLevel(+e.target.value)}
             />
             <output>{videoLevel ?? 100}%</output>
           </label>
         ) : (
-          <small>Этот источник не поддерживает регулировку видео</small>
+          <small>{tr("Этот источник не поддерживает регулировку видео")}</small>
         )}
       </div>
       {faces.length > 0 && (
-        <div className="voiceStrip" aria-label="Участники голосового чата">
+        <div className="voiceStrip" aria-label={tr("Участники голосового чата")}>
           {faces.map((p: any, i: number) => (
             <VoiceFace
               quiet={ignored.has(p.member)}

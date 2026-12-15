@@ -4,7 +4,7 @@
 
 # Киносфера
 
-Совместный просмотр видео, голосовой чат и приватные комнаты
+Смотрите фильмы и ролики вместе, даже если вы в разных городах. Хозяин комнаты управляет воспроизведением, а друзья смотрят синхронно, разговаривают и отправляют реакции. Для входа по приглашению достаточно браузера.
 
 [**Открыть в браузере**](https://kino-access-production.up.railway.app/start) · [Конфиденциальность](https://maidenchaos.github.io/kinosfera/privacy.html) · [Все загрузки](https://github.com/maidenchaos/kinosfera/releases/latest) · [Инструкция для разработчиков](#разработка)
 
@@ -33,6 +33,12 @@ chmod +x Kinosfera.AppImage
 ```
 
 Если FUSE недоступен, используйте `./Kinosfera.AppImage --appimage-extract-and-run`.
+
+## Настройки · Settings
+
+Нажмите ⚙ рядом с друзьями в лобби или откройте **Профиль → Настройки**. Выберите русский или английский язык и один из шести фонов. Изменения применяются сразу и сохраняются на этом устройстве. Здесь же можно прочитать политику конфиденциальности.
+
+**English:** Kinosfera is an open-source watch party app with synchronized playback, voice chat and private invitations. Open **⚙ → English** in the lobby or go to **Profile → Settings**. Language and background preferences are saved on this device.
 
 ## Как смотреть вместе
 

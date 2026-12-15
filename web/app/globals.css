@@ -3403,3 +3403,25 @@ html.mini .personalMix {
     padding-inline: 4px;
   }
 }
+
+body[data-tint="0"],[data-tint="0"]{--scene:radial-gradient(at 95% 0,#146575,transparent 58%),linear-gradient(145deg,#193769,#091126 62%,#392461)}
+[data-tint="1"]{--scene:radial-gradient(ellipse at 30% 0,#087763,transparent 72%),linear-gradient(120deg,#11233b,#191134 50%,#346282)}
+[data-tint="2"]{--scene:radial-gradient(at 0 90%,#793b7e,transparent 65%),linear-gradient(135deg,#47216c,#100e27 68%,#4c357b)}
+[data-tint="3"]{--scene:radial-gradient(at 100% 10%,#a74832,transparent 72%),linear-gradient(20deg,#160e27,#742b53)}
+[data-tint="4"]{--scene:radial-gradient(at 20% 5%,#005a9e,transparent 72%),linear-gradient(20deg,#06162e,#133074)}
+[data-tint="5"]{--scene:linear-gradient(140deg,#343541,#090a0d 75%)}
+body[data-tint],body[data-tint] .sky,.swatches span{background-image:var(--scene);filter:none}
+body[data-tint="5"] .sky:after{display:none}
+.hubnav .quickPrefs{display:flex;align-items:center;gap:6px}
+.quickPrefs button{width:38px;height:38px;border-radius:50%;background:#ffffff14}
+.preferences{padding:0 1px;color:#fff;text-align:left}
+.preferences h3,.preferences a{display:flex;align-items:center;gap:9px;font-size:15px;margin:20px 0 11px}
+.preferences a{padding:16px 0;border-top:1px solid #ffffff29;color:#d7caff}
+.preferences a svg:last-child{margin-left:auto}
+.languages,.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.preferences button{min-width:0;color:white;gap:6px;border-radius:14px;background:#ffffff0b;font-size:14px;padding:12px 4px;border:1px solid #ffffff25}
+.preferences button[aria-pressed=true]{background:#9975ff36;border-color:#c5afff}
+.swatches button{flex-direction:column;font-size:13px;padding:5px 5px 8px}
+.swatches span{display:grid;place-items:center;width:100%;height:52px;border-radius:10px}
+.swatches svg{background:white;color:#35225d;border-radius:50%;padding:2px}
+@media(max-width:440px){.hubnav .ksbrand{font-size:21px}.quickPrefs button{width:34px;height:34px}.hubnav .quickPrefs{gap:3px}.profileTabs button{font-size:12px;gap:3px}}

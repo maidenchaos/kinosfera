@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { useState, useEffect } from "react";
 import { vkUrl } from "./sources";
 export default function VK({ choose }: any) {
@@ -16,13 +18,10 @@ export default function VK({ choose }: any) {
     <>
       {app && (
         <button className="primary" onClick={() => location.assign("/pick-vk")}>
-          Открыть VK Видео в приложении
-        </button>
+          {tr("Открыть VK Видео в приложении ")}</button>
       )}
       <p>
-        Вставьте ссылку на публичный ролик из VK Видео или ВКонтакте. В
-        приложении также можно выбрать «Поделиться» → «Киносфера».
-      </p>
+        {tr("Вставьте ссылку на публичный ролик из VK Видео или ВКонтакте. В приложении также можно выбрать «Поделиться» → «Киносфера». ")}</p>
       <form
         className="vkinput"
         onSubmit={(e) => {
@@ -44,10 +43,10 @@ export default function VK({ choose }: any) {
           maxLength={1500}
           placeholder="https://vkvideo.ru/video-123_456"
         />
-        <button className="primary">В комнату</button>
+        <button className="primary">{tr("В комнату")}</button>
       </form>
       {error && (
-        <p>Нужна ссылка на конкретное видео с номером автора и ролика.</p>
+        <p>{tr("Нужна ссылка на конкретное видео с номером автора и ролика.")}</p>
       )}
     </>
   );

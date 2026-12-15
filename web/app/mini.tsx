@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { useEffect, useState } from "react";
 import { PictureInPicture2, Maximize, X } from "lucide-react";
 export default function Mini({ s, host }: any) {
@@ -145,8 +147,8 @@ export default function Mini({ s, host }: any) {
     <>
       <button
         className="pipbtn"
-        title="Картинка в картинке"
-        aria-label="Картинка в картинке"
+        title={tr("Картинка в картинке")}
+        aria-label={tr("Картинка в картинке")}
         onClick={() => {
           say("");
           window.dispatchEvent(new Event("kino-mini"));
@@ -156,8 +158,8 @@ export default function Mini({ s, host }: any) {
       </button>
       <button
         className="pipbtn zoom"
-        title="На весь экран"
-        aria-label="На весь экран"
+        title={tr("На весь экран")}
+        aria-label={tr("На весь экран")}
         onClick={fullscreen}
       >
         <Maximize size={20} />
@@ -170,19 +172,18 @@ export default function Mini({ s, host }: any) {
             expand(false);
             say("");
           }}
-          aria-label="Вернуть плеер"
+          aria-label={tr("Вернуть плеер")}
         >
           <X />
         </button>
       )}
       {hint && (
         <div className="toast" onClick={() => say("")}>
-          {hint} ×{" "}
+          {tr(hint)} ×{" "}
           {float &&
             /Kinosfera\/(?:[4-9]|[1-9]\d+)/.test(navigator.userAgent) && (
               <button onClick={() => location.assign("/pip-settings")}>
-                Настройки
-              </button>
+                {tr("Настройки ")}</button>
             )}
         </div>
       )}

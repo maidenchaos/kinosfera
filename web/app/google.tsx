@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { useEffect, useState } from "react";
 import { Search, Link2 } from "lucide-react";
 import { searchService } from "./sources";
@@ -20,23 +22,21 @@ export default function Google({ initial, open }: any) {
           required
           maxLength={150}
           autoFocus
-          placeholder="Название фильма или видео"
+          placeholder={tr("Название фильма или видео")}
           value={q}
           onChange={(e) => type(e.target.value)}
         />
       </label>
       <p>
         {native
-          ? "Выберите в Google ссылку на YouTube, VK Видео, RUTUBE, Dailymotion или Internet Archive. Поддерживаемые ролики перейдут в комнату."
-          : "Поиск по видео откроется в новой вкладке. Скопируйте ссылку с видеосервиса и добавьте её здесь."}
+          ? tr("Выберите в Google ссылку на YouTube, VK Видео, RUTUBE, Dailymotion или Internet Archive. Поддерживаемые ролики перейдут в комнату.")
+          : tr("Поиск по видео откроется в новой вкладке. Скопируйте ссылку с видеосервиса и добавьте её здесь.")}
       </p>
       <button className="primary" disabled={!q.trim()}>
-        Найти в Google
-      </button>
+        {tr("Найти в Google ")}</button>
       <button type="button" className="new" onClick={() => open("По ссылке")}>
         <Link2 size={16} />
-        Добавить найденную ссылку
-      </button>
+        {tr("Добавить найденную ссылку ")}</button>
     </form>
   );
 }

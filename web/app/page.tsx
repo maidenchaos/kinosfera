@@ -1,4 +1,7 @@
 "use client";
+
+import {tr,useLanguage} from './locale'
+import Preferences from './Preferences'
 import { useLevel } from "./levels";
 import { publicOrigin, legacyOrigin, moveToPublicSite } from "./domain";
 import DesktopPip from "./DesktopPip";
@@ -81,6 +84,8 @@ const initial = {
 };
 const id = () => crypto.randomUUID().replaceAll("-", "").slice(0, 24);
 export default function Room() {
+ useLanguage();
+
   const [speakers, roster] = useState<any[]>([]);
   const [target, pickTarget] = useState(""),
     [pendingRole, changingRole] = useState(false),
@@ -150,9 +155,9 @@ export default function Room() {
     if (
       action === "transfer" &&
       !confirm(
-        "Передать корону участнику «" +
+        tr("Передать корону участнику «") +
           member.name +
-          "»? Вы потеряете управление видео и комнатой.",
+          tr("»? Вы потеряете управление видео и комнатой."),
       )
     )
       return;
@@ -478,15 +483,12 @@ export default function Room() {
   if (locked)
     return (
       <main className="locked">
-        <h2>Комната недоступна</h2>
+        <h2>{tr("Комната недоступна")}</h2>
         <p>
-          Проверьте ссылку. Для приватной комнаты войдите в аккаунт, которому
-          владелец отправил приглашение.
-        </p>
+          {tr("Проверьте ссылку. Для приватной комнаты войдите в аккаунт, которому владелец отправил приглашение. ")}</p>
         {!me && <Social />}
         <a className="new" href="/">
-          Вернуться в лобби
-        </a>
+          {tr("Вернуться в лобби ")}</a>
       </main>
     );
   return (
@@ -511,16 +513,14 @@ export default function Room() {
             <nav className="row">
               <a href="/" className="brand row">
                 <img width="39" src="/logo.svg" alt="" />
-                Киносфера
-              </a>
+                {tr("Киносфера ")}</a>
               <button
                 className="invite"
-                aria-label="Пригласить друзей"
+                aria-label={tr("Пригласить друзей")}
                 onClick={() => open("Пригласить друзей")}
               >
                 <UserPlus size={19} />
-                Пригласить
-              </button>
+                {tr("Пригласить ")}</button>
               <button className="profile" onClick={() => open("Ваш профиль")}>
                 <span className="profileFace">
                   <Avatar photo={photo} name={name} />
@@ -603,16 +603,14 @@ export default function Room() {
                   <Mini host={host} key={s.video + !!s.finished} s={s} />
                   {host && !s.finished && isEmbed(s.video) && (
                     <button className="nextManual" onClick={finish}>
-                      Завершить и выбрать следующее
-                    </button>
+                      {tr("Завершить и выбрать следующее ")}</button>
                   )}
                   {host ? (
                     <button className="primary" onClick={catalog}>
                       <Clapperboard size={20} />
-                      Выбрать видео
-                    </button>
+                      {tr("Выбрать видео ")}</button>
                   ) : (
-                    <small>Видео меняет и перематывает только владелец</small>
+                    <small>{tr("Видео меняет и перематывает только владелец")}</small>
                   )}
                   {hide && (
                     <button
@@ -624,8 +622,7 @@ export default function Room() {
                       }}
                     >
                       <MessageCircle />
-                      Чат
-                    </button>
+                      {tr("Чат ")}</button>
                   )}
                 </div>
               </section>
@@ -633,7 +630,7 @@ export default function Room() {
                 <aside>
                   <div className="top row">
                     <MessageCircle size={21} />
-                    <h2>Чат</h2>
+                    <h2>{tr("Чат")}</h2>
                     {leader && (
                       <button
                         className="hostLabel"
@@ -645,7 +642,7 @@ export default function Room() {
                     )}
                     <button
                       className="count"
-                      title="Участники"
+                      title={tr("Участники")}
                       onClick={() => open("Участники")}
                     >
                       <Users size={16} />
@@ -653,7 +650,7 @@ export default function Room() {
                     </button>
                     <button
                       className="closechat"
-                      aria-label="Свернуть чат"
+                      aria-label={tr("Свернуть чат")}
                       onClick={() => fold(true)}
                     >
                       <PanelRightClose size={19} />
@@ -670,16 +667,13 @@ export default function Room() {
                     {!msgs.length ? (
                       <div className="empty">
                         <img src="/bubbles.svg" width="124" alt="" />
-                        <h3>Здесь пока тихо</h3>
+                        <h3>{tr("Здесь пока тихо")}</h3>
                         <p>
-                          Пригласите друзей и обсуждайте
-                          <br />
-                          видео во время просмотра
-                        </p>
+                          {tr("Пригласите друзей и обсуждайте ")}<br />
+                          {tr("видео во время просмотра ")}</p>
                         <button onClick={() => open("Пригласить друзей")}>
                           <Link2 size={17} />
-                          Пригласить друзей
-                        </button>
+                          {tr("Пригласить друзей ")}</button>
                       </div>
                     ) : (
                       msgs.map((m) => (
@@ -750,7 +744,7 @@ export default function Room() {
                       <button
                         type="button"
                         className="dismissKeys"
-                        aria-label="Скрыть клавиатуру"
+                        aria-label={tr("Скрыть клавиатуру")}
                         onClick={() => {
                           picker(false);
                           editor.current?.blur();
@@ -760,17 +754,17 @@ export default function Room() {
                       </button>
                       <input
                         ref={editor}
-                        aria-label="Сообщение"
+                        aria-label={tr("Сообщение")}
                         enterKeyHint="send"
                         maxLength={500}
-                        placeholder="Сообщение..."
+                        placeholder={tr("Сообщение...")}
                         value={input}
                         onChange={(e) => type(e.target.value)}
                       />
                       <button
                         type="button"
                         className="gifToggle"
-                        aria-label="Выбрать GIF"
+                        aria-label={tr("Выбрать GIF")}
                         aria-pressed={gifs}
                         onClick={() => {
                           picker(false);
@@ -781,7 +775,7 @@ export default function Room() {
                       </button>
                       <button
                         type="button"
-                        aria-label="Эмодзи"
+                        aria-label={tr("Эмодзи")}
                         onClick={() => {
                           tray(false);
                           picker(!emoji);
@@ -789,7 +783,7 @@ export default function Room() {
                       >
                         <Smile size={21} />
                       </button>
-                      <button aria-label="Отправить" className="send">
+                      <button aria-label={tr("Отправить")} className="send">
                         <Send size={18} />
                       </button>
                     </form>
@@ -800,7 +794,7 @@ export default function Room() {
             {host && (
               <>
                 <div className="heading row">
-                  <h2>Что посмотреть</h2>
+                  <h2>{tr("Что посмотреть")}</h2>
                   <button className="all" onClick={() => open("YouTube")}>
                     YouTube
                   </button>
@@ -809,10 +803,9 @@ export default function Room() {
                     style={{ marginLeft: 0 }}
                     onClick={catalog}
                   >
-                    Фильмы
-                  </button>
+                    {tr("Фильмы ")}</button>
                   <button
-                    aria-label="Назад"
+                    aria-label={tr("Назад")}
                     onClick={() =>
                       rail.current.scrollBy({
                         left: -rail.current.clientWidth,
@@ -823,7 +816,7 @@ export default function Room() {
                     <ChevronLeft />
                   </button>
                   <button
-                    aria-label="Далее"
+                    aria-label={tr("Далее")}
                     onClick={() =>
                       rail.current.scrollBy({
                         left: rail.current.clientWidth,
@@ -878,7 +871,7 @@ export default function Room() {
         >
           <article
             role="dialog"
-            aria-label={modal}
+            aria-label={tr(modal)}
             className={
               ["YouTube", "VK Видео"].includes(modal)
                 ? "channel " + (modal === "YouTube" ? "yt" : "vk")
@@ -899,8 +892,8 @@ export default function Room() {
               {modal !== "Пригласить друзей" &&
                 modal !== "Участники" &&
                 modal !== "Управление участником" &&
-                modal !== "Аккаунт и друзья" && (
-                  <button onClick={catalog} aria-label="Источники">
+                modal!=="Настройки"&&modal!=="Аккаунт и друзья" && (
+                  <button onClick={catalog} aria-label={tr("Источники")}>
                     <ChevronLeft />
                   </button>
                 )}
@@ -914,17 +907,16 @@ export default function Room() {
                   </>
                 ) : modal === "VK Видео" ? (
                   <>
-                    <span className="vkmark">VK</span>Видео
-                  </>
+                    <span className="vkmark">VK</span>{tr("Видео ")}</>
                 ) : (
-                  modal
+                  tr(modal)
                 )}
               </h2>
-              <button aria-label="Закрыть" onClick={() => open("")}>
+              <button aria-label={tr("Закрыть")} onClick={() => open("")}>
                 <X />
               </button>
             </div>
-            {modal === "Аккаунт и друзья" && <Social />}
+            {modal==="Настройки"&&<Preferences/>}{modal === "Аккаунт и друзья" && <Social />}
             {modal === "Пригласить друзей" && (
               <Invites
                 a={session.current}
@@ -967,16 +959,15 @@ export default function Room() {
                   autoFocus
                   required
                   name="room"
-                  placeholder="Вставьте ссылку на комнату"
+                  placeholder={tr("Вставьте ссылку на комнату")}
                 />
-                <button className="primary">Войти</button>
+                <button className="primary">{tr("Войти")}</button>
               </form>
             )}
             {modal === "Участники" && (
               <>
                 <p>
-                  Удерживайте аватар или нажмите «•••», чтобы настроить звук.
-                </p>
+                  {tr("Удерживайте аватар или нажмите «•••», чтобы настроить звук. ")}</p>
                 {users.map((u) => (
                   <div key={u.uid} className="memberLine">
                     <RosterAvatar
@@ -989,14 +980,14 @@ export default function Room() {
                     {!!u.isHost && <OwnerBadge />}
                     <span>
                       {u.name}
-                      {u.uid === session.current.uid ? " (вы)" : ""}
+                      {u.uid === session.current.uid ? tr(" (вы)") : ""}
                     </span>
-                    {!!u.forced && <small>Микрофон отключён</small>}
-                    {!!u.isHost && <small>Владелец</small>}
-                    {ignored.has(u.member) && <small>Вы не слышите</small>}
+                    {!!u.forced && <small>{tr("Микрофон отключён")}</small>}
+                    {!!u.isHost && <small>{tr("Владелец")}</small>}
+                    {ignored.has(u.member) && <small>{tr("Вы не слышите")}</small>}
                     {u.member !== session.current.member && (
                       <button
-                        aria-label={"Управление · " + u.name}
+                        aria-label={tr("Управление · ") + u.name}
                         onClick={() => manage(u.member)}
                       >
                         •••
@@ -1019,13 +1010,11 @@ export default function Room() {
                     onClick={toggleListening}
                   >
                     {ignored.has(target)
-                      ? "Снять личный мут"
-                      : "Не слышать у себя"}
+                      ? tr("Снять личный мут")
+                      : tr("Не слышать у себя")}
                   </button>
                   <p>
-                    Только для вас в этой комнате. Остальные продолжат слышать
-                    участника, если его микрофон включён.
-                  </p>
+                    {tr("Только для вас в этой комнате. Остальные продолжат слышать участника, если его микрофон включён. ")}</p>
                   {host && !member.isHost && (
                     <>
                       <button
@@ -1036,13 +1025,13 @@ export default function Room() {
                         }
                       >
                         {member.forced
-                          ? "Снять мут для всех"
-                          : "Отключить микрофон для всех"}
+                          ? tr("Снять мут для всех")
+                          : tr("Отключить микрофон для всех")}
                       </button>
                       <p>
                         {member.forced
-                          ? "Участник сможет сам включить микрофон после снятия мута."
-                          : "Голос участника не будет слышен никому в этой комнате. Текстовый чат останется доступен."}
+                          ? tr("Участник сможет сам включить микрофон после снятия мута.")
+                          : tr("Голос участника не будет слышен никому в этой комнате. Текстовый чат останется доступен.")}
                       </p>
                       <button
                         className="new"
@@ -1050,13 +1039,12 @@ export default function Room() {
                         onClick={() => moderate("transfer")}
                       >
                         <OwnerBadge />
-                        Передать корону
-                      </button>
+                        {tr("Передать корону ")}</button>
                     </>
                   )}
                 </div>
               ) : (
-                <p>Участник вышел из комнаты.</p>
+                <p>{tr("Участник вышел из комнаты.")}</p>
               ))}
             {["Фильмы", "Кинотеатры"].includes(modal) && (
               <div className="tabs row">
@@ -1076,7 +1064,7 @@ export default function Room() {
                     {item === "YouTube" && (
                       <MonitorPlay size={17} color="#ff5959" />
                     )}
-                    {item}
+                    {tr(item)}
                   </button>
                 ))}
               </div>
@@ -1115,9 +1103,7 @@ export default function Room() {
                 }}
               >
                 <p>
-                  YouTube, VK Видео, RUTUBE, Dailymotion, Internet Archive или
-                  прямая HTTPS-ссылка на видеофайл
-                </p>
+                  {tr("YouTube, VK Видео, RUTUBE, Dailymotion, Internet Archive или прямая HTTPS-ссылка на видеофайл ")}</p>
                 <input
                   type="url"
                   required
@@ -1126,16 +1112,15 @@ export default function Room() {
                   autoFocus
                   placeholder="https://…"
                 />
-                <button className="primary">Добавить в комнату</button>
+                <button className="primary">{tr("Добавить в комнату")}</button>
                 <button type="button" className="new" onClick={catalog}>
-                  Вернуться в каталог
-                </button>
+                  {tr("Вернуться в каталог ")}</button>
               </form>
             )}
           </article>
         </div>
       )}
-      {notice && <div className="toast">{notice}</div>}
+      {notice && <div className="toast">{tr(notice)}</div>}
     </>
   );
 }

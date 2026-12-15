@@ -1,4 +1,6 @@
 "use client";
+
+import {tr,language} from './locale'
 import { useEffect, useRef, useState } from "react";
 export async function account(action: string, data: any = {}) {
   const r = await fetch("/account", {
@@ -130,26 +132,24 @@ export default function Social() {
         </b>
         {p.accepted === undefined ? (
           <button disabled={busy} onClick={() => perform("add", p)}>
-            Добавить
-          </button>
+            {tr("Добавить ")}</button>
         ) : (
           <>
             {!p.accepted && !!p.incoming && (
               <button disabled={busy} onClick={() => perform("accept", p)}>
-                Принять
-              </button>
+                {tr("Принять ")}</button>
             )}
             <button
               disabled={busy}
               onClick={() => {
                 if (
                   !p.accepted ||
-                  confirm("Удалить @" + p.username + " из друзей?")
+                  confirm(tr("Удалить @") + p.username + tr(" из друзей?"))
                 )
                   perform("remove", p);
               }}
             >
-              {p.accepted ? "Удалить" : p.incoming ? "Отклонить" : "Отменить"}
+              {p.accepted ? tr("Удалить") : p.incoming ? tr("Отклонить") : tr("Отменить")}
             </button>
           </>
         )}
@@ -158,16 +158,16 @@ export default function Social() {
   }
   return (
     <div className="social">
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{tr(error)}</p>}
       {!info ? (
         busy ? (
-          "Загрузка…"
+          tr("Загрузка…")
         ) : (
-          <button onClick={() => perform("me")}>Повторить</button>
+          <button onClick={() => perform("me")}>{tr("Повторить")}</button>
         )
       ) : !me ? (
         <>
-          <p>Войдите, чтобы найти друзей по @юзернейму и посмотреть заявки.</p>
+          <p>{tr("Войдите, чтобы найти друзей по @юзернейму и посмотреть заявки.")}</p>
           {mode !== "google" ? (
             <div className="switchLogin">
               {["Вход", "Регистрация"].map((label, i) => (
@@ -179,29 +179,27 @@ export default function Social() {
                     warn("");
                   }}
                 >
-                  {label}
+                  {tr(label)}
                 </button>
               ))}
             </div>
           ) : (
-            <h3>Завершите регистрацию Google</h3>
+            <h3>{tr("Завершите регистрацию Google")}</h3>
           )}
-          <a href="/privacy.html" style={{display:"block",textAlign:"center",fontSize:14,color:"#cbb8ff",padding:"12px 0",textDecoration:"underline"}}>Политика конфиденциальности</a><form onSubmit={submit} key={mode}>
+          <a href={language()==='en'?'/privacy-en.html':'/privacy.html'} style={{display:"block",textAlign:"center",fontSize:14,color:"#cbb8ff",padding:"12px 0",textDecoration:"underline"}}>{tr("Политика конфиденциальности")}</a><form onSubmit={submit} key={mode}>
             {mode !== "login" && (
               <label>
-                Имя
-                <input
+                {tr("Имя ")}<input
                   name="name"
                   required
                   maxLength={24}
-                  placeholder="Как вас называть?"
+                  placeholder={tr("Как вас называть?")}
                   autoComplete="nickname"
                 />
               </label>
             )}
             <label>
-              Юзернейм
-              <input
+              {tr("Юзернейм ")}<input
                 required
                 name="username"
                 placeholder="@username"
@@ -211,18 +209,17 @@ export default function Social() {
               />
             </label>
             {mode !== "login" && (
-              <small>3–24 символа · латинские буквы, цифры и _</small>
+              <small>{tr("3–24 символа · латинские буквы, цифры и _")}</small>
             )}
             {mode !== "google" && (
               <label>
-                Пароль
-                <input
+                {tr("Пароль ")}<input
                   required
                   name="password"
                   type="password"
                   minLength={10}
                   maxLength={128}
-                  placeholder="Минимум 10 символов"
+                  placeholder={tr("Минимум 10 символов")}
                   autoComplete={
                     mode === "login" ? "current-password" : "new-password"
                   }
@@ -230,12 +227,12 @@ export default function Social() {
               </label>
             )}
             <button className="primary" disabled={busy}>
-              {mode === "login" ? "Войти" : "Создать аккаунт"}
+              {mode === "login" ? tr("Войти") : tr("Создать аккаунт")}
             </button>
           </form>
           <div ref={btn} />
           {mode === "google" && (
-            <button onClick={() => change("login")}>Назад</button>
+            <button onClick={() => change("login")}>{tr("Назад")}</button>
           )}
         </>
       ) : (
@@ -248,26 +245,24 @@ export default function Social() {
               {me.name}
               <small>@{me.username}</small>
             </b>
-            <button onClick={() => perform("logout")}>Выйти</button>
+            <button onClick={() => perform("logout")}>{tr("Выйти")}</button>
           </div>
           <form onSubmit={submit}>
             <label>
-              Найти друга
-              <input
+              {tr("Найти друга ")}<input
                 required
                 name="username"
                 autoCapitalize="none"
-                placeholder="@юзернейм"
+                placeholder={tr("@юзернейм")}
                 onChange={() => found(null)}
               />
             </label>
             <button disabled={busy} className="primary">
-              Найти
-            </button>
+              {tr("Найти ")}</button>
           </form>
           {person &&
             (info.ties.some((p: any) => p.username === person.username) ? (
-              <p>Пользователь уже в списке ниже</p>
+              <p>{tr("Пользователь уже в списке ниже")}</p>
             ) : (
               row(person)
             ))}
@@ -278,12 +273,12 @@ export default function Social() {
             return items.length || i === 2 ? (
               <section key={i}>
                 <h3>
-                  {label} · {items.length}
+                  {tr(label)} · {items.length}
                 </h3>
                 {items.length ? (
                   items.map(row)
                 ) : (
-                  <p>Здесь появятся друзья после принятия заявки.</p>
+                  <p>{tr("Здесь появятся друзья после принятия заявки.")}</p>
                 )}
               </section>
             ) : null;

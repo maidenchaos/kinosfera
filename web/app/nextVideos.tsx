@@ -1,4 +1,6 @@
 "use client";
+
+import {tr} from './locale'
 import { useMemo } from "react";
 import { RotateCcw } from "lucide-react";
 import movies from "./mosfilm.json";
@@ -39,14 +41,13 @@ export default function NextVideos({ s, host, films, control }: any) {
   return (
     <div className="screen nextVideos">
       <div className="nextHeader">
-        <b>Что дальше?</b>
+        <b>{tr("Что дальше?")}</b>
         {host ? (
           <button onClick={() => control(0, true)}>
             <RotateCcw size={15} />
-            Повторить
-          </button>
+            {tr("Повторить ")}</button>
         ) : (
-          <small>Выбирает владелец</small>
+          <small>{tr("Выбирает владелец")}</small>
         )}
       </div>
       <div className="nextGrid">
