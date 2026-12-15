@@ -2857,7 +2857,7 @@ html.chatOpen body {
   .layout:not(.wide):not(.typing)
     .voiceStrip
     + .screen:not(.floating):not(.full):not(.maxed):not(:fullscreen) {
-    top: 82px;
+    top: 0;
   }
 }
 .micChoice {
@@ -3404,39 +3404,632 @@ html.mini .personalMix {
   }
 }
 
-body[data-tint="0"],[data-tint="0"]{--scene:radial-gradient(at 95% 0,#146575,transparent 58%),linear-gradient(145deg,#193769,#091126 62%,#392461)}
-[data-tint="1"]{--scene:radial-gradient(ellipse at 30% 0,#087763,transparent 72%),linear-gradient(120deg,#11233b,#191134 50%,#346282)}
-[data-tint="2"]{--scene:radial-gradient(at 0 90%,#793b7e,transparent 65%),linear-gradient(135deg,#47216c,#100e27 68%,#4c357b)}
-[data-tint="3"]{--scene:radial-gradient(at 100% 10%,#a74832,transparent 72%),linear-gradient(20deg,#160e27,#742b53)}
-[data-tint="4"]{--scene:radial-gradient(at 20% 5%,#005a9e,transparent 72%),linear-gradient(20deg,#06162e,#133074)}
-[data-tint="5"]{--scene:linear-gradient(140deg,#343541,#090a0d 75%)}
-body[data-tint],body[data-tint] .sky,.swatches span{background-image:var(--scene);filter:none}
-body[data-tint="5"] .sky:after{display:none}
-.hubnav .quickPrefs{display:flex;align-items:center;gap:6px}
-.quickPrefs button{width:38px;height:38px;border-radius:50%;background:#ffffff14}
-.preferences{padding:0 1px;color:#fff;text-align:left}
-.preferences h3,.preferences a{display:flex;align-items:center;gap:9px;font-size:15px;margin:20px 0 11px}
-.preferences a{padding:16px 0;border-top:1px solid #ffffff29;color:#d7caff}
-.preferences a svg:last-child{margin-left:auto}
-.languages,.swatches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.preferences button{min-width:0;color:white;gap:6px;border-radius:14px;background:#ffffff0b;font-size:14px;padding:12px 4px;border:1px solid #ffffff25}
-.preferences button[aria-pressed=true]{background:#9975ff36;border-color:#c5afff}
-.swatches button{flex-direction:column;font-size:13px;padding:5px 5px 8px}
-.swatches span{display:grid;place-items:center;width:100%;height:52px;border-radius:10px}
-.swatches svg{background:white;color:#35225d;border-radius:50%;padding:2px}
-@media(max-width:440px){.hubnav .ksbrand{font-size:21px}.quickPrefs button{width:34px;height:34px}.hubnav .quickPrefs{gap:3px}.profileTabs button{font-size:12px;gap:3px}}
+body[data-tint="0"],
+[data-tint="0"] {
+  --scene:
+    radial-gradient(at 95% 0, #146575, transparent 58%),
+    linear-gradient(145deg, #193769, #091126 62%, #392461);
+}
+[data-tint="1"] {
+  --scene:
+    radial-gradient(ellipse at 30% 0, #087763, transparent 72%),
+    linear-gradient(120deg, #11233b, #191134 50%, #346282);
+}
+[data-tint="2"] {
+  --scene:
+    radial-gradient(at 0 90%, #793b7e, transparent 65%),
+    linear-gradient(135deg, #47216c, #100e27 68%, #4c357b);
+}
+[data-tint="3"] {
+  --scene:
+    radial-gradient(at 100% 10%, #a74832, transparent 72%),
+    linear-gradient(20deg, #160e27, #742b53);
+}
+[data-tint="4"] {
+  --scene:
+    radial-gradient(at 20% 5%, #005a9e, transparent 72%),
+    linear-gradient(20deg, #06162e, #133074);
+}
+[data-tint="5"] {
+  --scene: linear-gradient(140deg, #343541, #090a0d 75%);
+}
+body[data-tint],
+body[data-tint] .sky,
+.swatches span {
+  background-image: var(--scene);
+  filter: none;
+}
+body[data-tint="5"] .sky:after {
+  display: none;
+}
+.hubnav .quickPrefs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.quickPrefs button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ffffff14;
+}
+.preferences {
+  padding: 0 1px;
+  color: #fff;
+  text-align: left;
+}
+.preferences h3,
+.preferences a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  margin: 20px 0 11px;
+}
+.preferences a {
+  padding: 16px 0;
+  border-top: 1px solid #ffffff29;
+  color: #d7caff;
+}
+.preferences a svg:last-child {
+  margin-left: auto;
+}
+.languages,
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.preferences button {
+  min-width: 0;
+  color: white;
+  gap: 6px;
+  border-radius: 14px;
+  background: #ffffff0b;
+  font-size: 14px;
+  padding: 12px 4px;
+  border: 1px solid #ffffff25;
+}
+.preferences button[aria-pressed="true"] {
+  background: #9975ff36;
+  border-color: #c5afff;
+}
+.swatches button {
+  flex-direction: column;
+  font-size: 13px;
+  padding: 5px 5px 8px;
+}
+.swatches span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+  border-radius: 10px;
+}
+.swatches svg {
+  background: white;
+  color: #35225d;
+  border-radius: 50%;
+  padding: 2px;
+}
+@media (max-width: 440px) {
+  .hubnav .ksbrand {
+    font-size: 21px;
+  }
+  .quickPrefs button {
+    width: 34px;
+    height: 34px;
+  }
+  .hubnav .quickPrefs {
+    gap: 3px;
+  }
+  .profileTabs button {
+    font-size: 12px;
+    gap: 3px;
+  }
+}
 
-.layout .voice button.gearButton{display:grid;place-items:center;min-height:44px;width:46px;flex:0 0 46px;padding:0;border-radius:14px;background:linear-gradient(140deg,#d9ceff,#ac90ff);border:1px solid #e6deff;color:#241641;box-shadow:0 3px 14px #9673ff40}
-.gearButton:focus-visible,.roomPanel button:focus-visible{outline:3px solid #73f5df;outline-offset:3px}
-.roomPanel{color:#f7f6ff;background:#171728;border:1px solid #ffffff25;border-radius:23px;margin:auto;padding:0;width:min(420px,94vw);max-height:90dvh;box-shadow:0 24px 70px #0007}
-.roomPanel::backdrop{background:#040411aa;backdrop-filter:blur(5px)}
-.roomInner{padding:18px}
-.roomTitle,.roomAccess{display:flex;align-items:center;gap:10px}
-.roomTitle h2{font-size:18px}
-.roomTitle>svg{color:#c7afff}
-.roomTitle button{margin-left:auto;background:#ffffff12;border-radius:50%;width:36px;height:36px}
-.roomAccess{font-size:14px;flex-wrap:wrap;background:#ffffff09;margin:16px 0 12px;border-radius:16px;padding:12px}
-.roomAccess button{margin-left:auto;font-size:13px;border-radius:11px;background:#a589ff24;color:#dacbff;padding:11px}
-.roomPanel .personalMix{margin:0;gap:10px;padding:14px}
-.roomPanel .personalMix label{flex-basis:100%}
-.roomPanel .personalMix input[type=range]{width:0;flex:1}
+.layout .voice button.gearButton {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 46px;
+  flex: 0 0 46px;
+  padding: 0;
+  border-radius: 14px;
+  background: linear-gradient(140deg, #d9ceff, #ac90ff);
+  border: 1px solid #e6deff;
+  color: #241641;
+  box-shadow: 0 3px 14px #9673ff40;
+}
+.gearButton:focus-visible,
+.roomPanel button:focus-visible {
+  outline: 3px solid #73f5df;
+  outline-offset: 3px;
+}
+.roomPanel {
+  color: #f7f6ff;
+  background: #171728;
+  border: 1px solid #ffffff25;
+  border-radius: 23px;
+  margin: auto;
+  padding: 0;
+  width: min(420px, 94vw);
+  max-height: 90dvh;
+  box-shadow: 0 24px 70px #0007;
+}
+.roomPanel::backdrop {
+  background: #040411aa;
+  backdrop-filter: blur(5px);
+}
+.roomInner {
+  padding: 18px;
+}
+.roomTitle,
+.roomAccess {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.roomTitle h2 {
+  font-size: 18px;
+}
+.roomTitle > svg {
+  color: #c7afff;
+}
+.roomTitle button {
+  margin-left: auto;
+  background: #ffffff12;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+.roomAccess {
+  font-size: 14px;
+  flex-wrap: wrap;
+  background: #ffffff09;
+  margin: 16px 0 12px;
+  border-radius: 16px;
+  padding: 12px;
+}
+.roomAccess button {
+  margin-left: auto;
+  font-size: 13px;
+  border-radius: 11px;
+  background: #a589ff24;
+  color: #dacbff;
+  padding: 11px;
+}
+.roomPanel .personalMix {
+  margin: 0;
+  gap: 10px;
+  padding: 14px;
+}
+.roomPanel .personalMix label {
+  flex-basis: 100%;
+}
+.roomPanel .personalMix input[type="range"] {
+  width: 0;
+  flex: 1;
+}
+html.chatOpen,
+html.chatOpen body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.chatOpen main:has(> .layout) {
+  margin: 0;
+  padding: 0;
+  height: 0;
+}
+html.chatOpen main:has(> .layout) > :is(.heading, .rail) {
+  display: none;
+}
+.layout.roomFixed:not(.wide) {
+  position: fixed;
+  inset: auto;
+  top: var(--chat-y);
+  left: var(--chat-x);
+  height: var(--chat-h);
+  width: var(--chat-w);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px 7px max(4px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.layout.roomFixed:not(.wide) > section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.layout.roomFixed:not(.wide) .voice {
+  margin: 0;
+  flex: none;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-height: 44px;
+}
+.layout.roomFixed .voice .talk {
+  flex: 1;
+  white-space: nowrap;
+  min-width: max-content;
+}
+.roomFixed .voice .micChoice {
+  display: none;
+}
+.layout.roomFixed:not(.wide) .voiceStrip {
+  position: static;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  flex: none;
+}
+.layout.roomFixed:not(.wide) .voiceStrip .voiceFace {
+  flex-direction: row;
+  flex-basis: auto;
+  padding: 0 9px;
+}
+.layout.roomFixed:not(.wide) .voiceStrip .portrait {
+  width: 30px;
+  height: 30px;
+}
+.layout.roomFixed:not(.wide)
+  .screen:not(.floating):not(.full):not(.maxed):not(:fullscreen) {
+  position: relative;
+  inset: auto;
+  flex: 0 1 var(--video-size);
+  height: var(--video-size);
+  min-height: 0;
+  aspect-ratio: auto;
+  width: 100%;
+  z-index: auto;
+  border-radius: 12px;
+}
+.layout.roomFixed .screen video {
+  object-fit: contain;
+}
+.layout.roomFixed:not(.wide) .info {
+  padding: 0;
+  flex: none;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 0;
+}
+.roomFixed .info > div:first-child,
+.roomFixed .info > small,
+.roomFixed .nextManual,
+.roomFixed .closechat {
+  display: none;
+}
+.roomFixed .info button {
+  margin: 0;
+  font-size: 12px;
+  min-height: 32px;
+  padding: 5px 9px;
+}
+.layout.roomFixed:not(.wide) aside {
+  flex: 1 0 min(182px, 40%);
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.roomFixed aside .body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.roomFixed aside .bottom {
+  flex: none;
+  padding: 5px;
+}
+.roomFixed .compose input {
+  font-size: 16px;
+  min-width: 0;
+}
+.roomFixed .picker {
+  max-height: 100%;
+  overflow: auto;
+}
+.roomFixed .top {
+  height: 37px;
+}
+.roomFixed .empty p,
+.roomFixed .empty img {
+  display: none;
+}
+.roomFixed .empty {
+  min-height: 0;
+}
+.layout.roomFixed.compact :is(.info, .reactions, .empty) {
+  display: none;
+}
+.layout.roomFixed.writing .dismissKeys {
+  display: flex;
+}
+.layout.roomFixed.compact aside .top {
+  display: none;
+}
+.layout.roomFixed.compact:not(.wide) aside {
+  flex-basis: min(130px, 38%);
+}
+.roomFixed.compact .compose {
+  padding: 2px 3px;
+  gap: 4px;
+}
+.layout.roomFixed.sideChat:not(.wide) {
+  display: grid;
+  grid-template-columns: 52% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.layout.roomFixed.sideChat:not(.wide) .screen:not(.full):not(:fullscreen) {
+  flex: 1;
+  min-height: 0;
+}
+.roomFixed.sideChat aside {
+  height: 100%;
+}
+.roomFixed.sideChat .compose button {
+  min-width: 28px;
+  padding: 3px;
+}
+.roomFixed.sideChat .compose .gifToggle {
+  display: none;
+}
+.screen .transport {
+  position: absolute;
+  z-index: 5;
+  right: 9px;
+  top: 9px;
+  background: #090914d9;
+  border: 1px solid #ffffff44;
+  display: flex;
+  align-items: center;
+  border-radius: 15px;
+  color: white;
+  box-shadow: 0 2px 9px #0004;
+}
+.transport button {
+  color: white;
+  width: 41px;
+  height: 39px;
+}
+.transport button + button {
+  border-left: 1px solid #ffffff38;
+}
+.transport svg {
+  width: 19px;
+  height: 19px;
+}
+.transport button:hover {
+  color: #83f4db;
+}
+html.chatOpen .layout.roomFixed .screen.full {
+  position: fixed !important;
+  inset: 0 !important;
+  height: 100dvh !important;
+  width: 100vw !important;
+  z-index: 60;
+}
+html.chatOpen:has(.roomFixed.compact) body > header,
+html.chatOpen:has(.roomFixed.compact) header:has(.invite) {
+  visibility: hidden;
+}
+.layout.roomFixed.compact {
+  background: #0d1120;
+}
+.layout.roomFixed.compact .voiceStrip {
+  height: 36px;
+}
+.layout.roomFixed.compact .voiceStrip .portrait {
+  height: 27px;
+  width: 27px;
+}
+.layout.roomFixed.compact .transport button {
+  width: 37px;
+  height: 34px;
+}
+.layout.roomFixed:not(.wide) aside .picker {
+  max-height: calc(100% - 60px);
+  overflow-y: auto;
+}
+.layout.roomFixed:not(.wide) .voiceStrip .voiceFace {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: max-content;
+  padding: 0 10px;
+}
+.layout.roomFixed:not(.wide) .voiceStrip {
+  height: 50px;
+  align-items: center;
+}
+.roomFixed .voiceFace b {
+  font-size: 12px;
+  max-width: 85px;
+}
+.roomFixed .voiceRing .ownerBadge {
+  width: 16px;
+  height: 16px;
+  top: -6px;
+}
+.layout.roomFixed:not(.wide) .info {
+  display: none;
+}
+.layout .voice button.playerMore {
+  order: 10;
+  width: 43px;
+  min-height: 44px;
+  flex: none;
+  background: #40365e;
+}
+.playerMenu .menuActions,
+.playerMenu .menuView {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.layout .voice .playerMenu :is(.menuActions, .menuView) button {
+  width: 100%;
+  height: auto;
+  min-height: 62px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  white-space: normal;
+  background: #2c2844;
+  font-size: 13px;
+  border-radius: 12px;
+}
+.playerMenu .pipbtn:after {
+  content: attr(aria-label);
+}
+.screen.cast video {
+  object-fit: contain;
+}
+.cast span,
+.cast button {
+  position: absolute;
+  background: #231b35;
+  padding: 9px 13px;
+  border-radius: 13px;
+  top: 10px;
+  left: 10px;
+}
+.cast button {
+  background: #a62148;
+  top: auto;
+  bottom: 8px;
+}
+.channelBox {
+  --accent: #75ef52;
+  min-height: 290px;
+  padding: 8px 0;
+}
+.channelBox.twitchBox {
+  --accent: #ba94ff;
+}
+article .channelBox form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ffffff26;
+  border-radius: 16px;
+  padding: 0 12px;
+  background: #ffffff09;
+  margin: 8px 0 16px;
+}
+article .channelBox form:focus-within {
+  border-color: var(--accent);
+}
+article .channelBox input {
+  background: none;
+  border: 0;
+  outline: none;
+  padding: 14px 0;
+  min-width: 0;
+  margin: 0;
+  flex: 1;
+  font-size: 16px;
+}
+.channelBox > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(224px, 100%), 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+.channelBox > div button,
+.watchLog > div:not(.groupTitle, .quiet),
+.watchLog button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  min-width: 0;
+  gap: 11px;
+}
+.channelBox > div button,
+.watchLog > div:not(.groupTitle, .quiet) {
+  background: #ffffff0b;
+  border-radius: 15px;
+  padding: 12px;
+}
+.channelBox > div button:hover,
+.watchLog > div:not(.groupTitle, .quiet):hover {
+  background: #ffffff18;
+}
+.channelBox b,
+.watchLog b {
+  display: grid;
+  place-items: center;
+  background: #171627;
+  color: var(--accent);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+}
+.channelBox span,
+.watchLog span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  font-weight: 600;
+}
+.channelBox small,
+.watchLog small {
+  display: block;
+  color: #cbc6dd;
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+.channelBox > div svg,
+.channelBox .exactChannel {
+  color: var(--accent);
+}
+.channelBox .exactChannel {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.watchLog > div:not(.groupTitle, .quiet) {
+  background: #08091d66;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+}
+.watchLog > div > button:first-child {
+  flex: 1;
+  padding: 3px 0;
+}
+.watchLog img,
+.watchLog b {
+  width: 72px;
+  height: 42px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.watchLog > div button:last-child {
+  padding: 9px;
+  gap: 4px;
+  font-size: 13px;
+}
+.screen.cast .relayFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}

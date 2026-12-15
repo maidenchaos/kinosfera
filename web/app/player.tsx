@@ -1,6 +1,6 @@
 "use client";
 
-import {tr} from './locale'
+import { tr } from "./locale";
 import { away, useReturn } from "./background";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -14,6 +14,11 @@ import {
 } from "lucide-react";
 const time = (n: number) =>
   Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
+import {
+  SkipForward,
+  Pause as PauseIcon,
+  Play as PlayIcon,
+} from "lucide-react";
 export default function Player({
   videoLevel,
   setVideoLevel,
@@ -401,6 +406,12 @@ export default function Player({
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, []);
+  useEffect(() => {
+    if (!host) return;
+    const fn = toggle;
+    window.addEventListener("kino-toggle", fn);
+    return () => window.removeEventListener("kino-toggle", fn);
+  });
   return (
     <div
       ref={root}
@@ -499,7 +510,8 @@ export default function Player({
               target="_blank"
               rel="noopener"
             >
-              {tr("Открыть на YouTube ")}</a>
+              {tr("Открыть на YouTube")}
+            </a>
           )}
         </div>
       ) : (
@@ -536,11 +548,6 @@ export default function Player({
             />
           )}
           <div className="row">
-            {host && (
-              <button onClick={toggle} aria-label={tr("Пуск или пауза")}>
-                {s.playing ? <Pause fill="white" /> : <Play fill="white" />}
-              </button>
-            )}
             <button
               aria-label={tr("Звук")}
               onClick={() => {

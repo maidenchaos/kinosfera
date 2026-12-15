@@ -1,6 +1,7 @@
 "use client";
 
-import {tr} from './locale'
+import { createPortal } from "react-dom";
+import { tr } from "./locale";
 import { useEffect, useState } from "react";
 import { PictureInPicture2, Maximize, X } from "lucide-react";
 export default function Mini({ s, host }: any) {
@@ -164,29 +165,34 @@ export default function Mini({ s, host }: any) {
       >
         <Maximize size={20} />
       </button>
-      {(float || full) && (
-        <button
-          className={"undock " + (float ? "corner" : "")}
-          onClick={() => {
-            dock(false);
-            expand(false);
-            say("");
-          }}
-          aria-label={tr("Вернуть плеер")}
-        >
-          <X />
-        </button>
-      )}
-      {hint && (
-        <div className="toast" onClick={() => say("")}>
-          {tr(hint)} ×{" "}
-          {float &&
-            /Kinosfera\/(?:[4-9]|[1-9]\d+)/.test(navigator.userAgent) && (
-              <button onClick={() => location.assign("/pip-settings")}>
-                {tr("Настройки ")}</button>
-            )}
-        </div>
-      )}
+      {(float || full) &&
+        createPortal(
+          <button
+            className={"undock " + (float ? "corner" : "")}
+            onClick={() => {
+              dock(false);
+              expand(false);
+              say("");
+            }}
+            aria-label={tr("Вернуть плеер")}
+          >
+            <X />
+          </button>,
+          document.body,
+        )}
+      {hint &&
+        createPortal(
+          <div className="toast" onClick={() => say("")}>
+            {tr(hint)} ×{" "}
+            {float &&
+              /Kinosfera\/(?:[4-9]|[1-9]\d+)/.test(navigator.userAgent) && (
+                <button onClick={() => location.assign("/pip-settings")}>
+                  {tr("Настройки")}
+                </button>
+              )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

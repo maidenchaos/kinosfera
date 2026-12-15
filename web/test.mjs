@@ -37,3 +37,25 @@ test("Private links expire on revocation and do not grant host rights", async (t
   await send("dropLink", "a");
   assert((await send("join", "b", token)).locked);
 });
+
+test("Channel search returns channel names and excludes non-channel paths", async (t) => {
+  const { GET } = await import("./app/find/route.ts");
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url.includes("api.ivr.fi"))
+      return Response.json([{ login: "DemoGame" }]);
+    if (url.includes("kick.com/api"))
+      return Response.json({ channels: [{ slug: "demo-live" }] });
+    return new Response(
+      "<link>https://www.twitch.tv/demo1</link><link>https://kick.com/videos</link>",
+    );
+  });
+  for (const [platform, expected] of [
+    ["Kick", ["demo-live"]],
+    ["Twitch", ["demo1", "demogame"]],
+  ]) {
+    const res = await GET(
+      new Request("https://localhost/find?platform=" + platform + "&q=demo"),
+    );
+    assert.deepEqual((await res.json()).sort(), expected);
+  }
+});

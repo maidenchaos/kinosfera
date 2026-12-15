@@ -28,11 +28,32 @@ export function vkUrl(text: string) {
     (hash ? "&hash=" + encodeURIComponent(hash) : "")
   );
 }
+export function liveUrl(input: string, service = "") {
+  let raw = input.trim();
+  if (service && !raw.includes("/"))
+    raw =
+      (service === "Twitch" ? "https://twitch.tv/" : "https://kick.com/") + raw;
+  if (/^(www[.])?(twitch[.]tv|kick[.]com)\//i.test(raw)) raw = "https://" + raw;
+  const u = new URL(raw);
+  const site = u.hostname.replace(/^(www|m)[.]/, "");
+  if (!["kick.com", "twitch.tv"].includes(site)) return "";
+  const ch = u.pathname.replace(/^\/|\/$/g, "").toLowerCase();
+  if (
+    !/^[a-z0-9_-]{1,40}$/.test(ch) ||
+    ["videos", "directory", "clips", "settings", "search"].includes(ch)
+  )
+    throw Error();
+  return "https://" + site + "/" + ch;
+}
+export const live = (v: string) =>
+  /^https:\/\/(twitch[.]tv|kick[.]com)\/[a-z0-9_-]{1,40}$/.test(v);
 export const isEmbed = (url: string) =>
+  live(url) ||
   /^https:\/\/(?:vkvideo\.ru\/video_ext\.php\?|rutube\.ru\/play\/embed\/[a-f0-9]{32}$|www\.dailymotion\.com\/embed\/video\/[a-zA-Z0-9]+$|archive\.org\/embed\/[\w.-]+$)/.test(
     url,
   );
 export function source(url: string) {
+  if (live(url)) return url.includes("twitch.tv/") ? "Twitch" : "Kick";
   if (url.length === 11) return "YouTube";
   if (!isEmbed(url)) return "Видео по ссылке";
   return url.includes("vkvideo.ru/")
@@ -56,6 +77,8 @@ export function sharedVideo(key: string) {
 export function normalizeVideo(text: string) {
   const u = new URL(text.trim());
   if (u.protocol !== "https:") throw Error();
+  const channel = liveUrl(u.href);
+  if (channel) return channel;
   const vk = vkUrl(u.href);
   if (vk) return vk;
   const host = u.hostname.replace(/^(www|m)\./, "");

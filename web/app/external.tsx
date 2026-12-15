@@ -1,9 +1,14 @@
 "use client";
 
-import {tr} from './locale'
+import { tr } from "./locale";
 import { away, useReturn } from "./background";
 import { useEffect, useRef, useState } from "react";
 import { source } from "./sources";
+import {
+  SkipForward,
+  Pause as PauseIcon,
+  Play as PlayIcon,
+} from "lucide-react";
 export default function External({
   videoLevel,
   finish,
@@ -143,6 +148,17 @@ export default function External({
     embedded.searchParams.set("autoplay", "1");
     embedded.searchParams.set("controls", "0");
   }
+  useEffect(() => {
+    if (!host) return;
+    const fn = () => {
+      if (vk || ru) {
+        send(s.playing ? "pause" : "play");
+        control(info.current.pos, !s.playing);
+      }
+    };
+    window.addEventListener("kino-toggle", fn);
+    return () => window.removeEventListener("kino-toggle", fn);
+  });
   return (
     <div className="screen">
       <iframe
@@ -161,13 +177,15 @@ export default function External({
         <div className="watchOnly" onContextMenu={(e) => e.preventDefault()}>
           {(vk || ru) && !!s.playing && !running && (
             <button onClick={() => send("play")}>
-              {tr("Подключиться к просмотру ")}</button>
+              {tr("Подключиться к просмотру")}
+            </button>
           )}
         </div>
       )}
       {problem && (
         <div className="error">
-          {tr("Источник не разрешил воспроизведение. Выберите другое видео. ")}</div>
+          {tr("Источник не разрешил воспроизведение. Выберите другое видео.")}
+        </div>
       )}
     </div>
   );

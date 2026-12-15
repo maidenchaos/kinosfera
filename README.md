@@ -14,14 +14,14 @@
 
 | Платформа | Файл | Как запустить |
 | --- | --- | --- |
-| Android 7 и новее | [Kinosfera-Connect-14.apk](https://github.com/maidenchaos/kinosfera/releases/download/v14.0.0/Kinosfera-Connect-14.apk) | Скачайте и откройте APK на телефоне. Это обновление Connect 13. С более ранними сборками приложение устанавливается отдельно. |
-| Windows 10 и 11, x64 | [Kinosfera.exe](https://github.com/maidenchaos/kinosfera/releases/download/v14.0.0/Kinosfera.exe) | Переносимый запуск без установки. Можно закрепить ярлык на рабочем столе. |
-| Linux, x86-64 | [Kinosfera.AppImage](https://github.com/maidenchaos/kinosfera/releases/download/v14.0.0/Kinosfera.AppImage) | Разрешите запуск файла по инструкции ниже. |
+| Android 7 и новее | [Kinosfera-Connect-15.apk](https://github.com/maidenchaos/kinosfera/releases/download/v15.0.0/Kinosfera-Connect-15.apk) | Скачайте и откройте APK на телефоне. Устанавливается поверх Connect 13 и 14. С более ранними сборками приложение устанавливается отдельно. |
+| Windows 10 и 11, x64 | [Kinosfera.exe](https://github.com/maidenchaos/kinosfera/releases/download/v15.0.0/Kinosfera.exe) | Переносимый запуск без установки. Можно закрепить ярлык на рабочем столе. |
+| Linux, x86-64 | [Kinosfera.AppImage](https://github.com/maidenchaos/kinosfera/releases/download/v15.0.0/Kinosfera.AppImage) | Разрешите запуск файла по инструкции ниже. |
 | macOS, iOS и другие системы | [Веб-версия](https://kino-access-production.up.railway.app/) | Откройте ссылку в актуальном браузере. На iPhone в Safari выберите «Поделиться» → «На экран Домой». |
 
 Все версии требуют подключения к сети. Windows и Linux запускают сайт в отдельном окне установленного Edge, Chrome, Chromium или Brave, если поддерживается. Иначе откроется браузер по умолчанию. На Android используется системный WebView. Для голосового чата разрешите доступ к микрофону. Доступность видео зависит от источника и региона.
 
-Windows и Linux поставляются без цифровой подписи издателя. Сверяйте файлы с [SHA256SUMS](https://github.com/maidenchaos/kinosfera/releases/download/v14.0.0/SHA256SUMS).
+Windows и Linux поставляются без цифровой подписи издателя. Сверяйте файлы с [SHA256SUMS](https://github.com/maidenchaos/kinosfera/releases/download/v15.0.0/SHA256SUMS).
 
 ### Linux
 
@@ -33,6 +33,14 @@ chmod +x Kinosfera.AppImage
 ```
 
 Если FUSE недоступен, используйте `./Kinosfera.AppImage --appimage-extract-and-run`.
+
+## Что нового в версии 15
+
+- Владелец комнаты может открыть **⋯ → Показать экран** в APK 15 или в настольном браузере с захватом экрана. Подтвердите системный запрос. Участники, включая новых зрителей, увидят выбранное окно или экран. Чтобы закончить, нажмите «Остановить показ». Системный звук не передаётся, микрофон включается отдельно.
+- При отсутствии прямого соединения зрители получают зашифрованные кадры с меньшей частотой. Одновременно поддерживается до 12 зрителей демонстрации. На iPhone и iPad можно смотреть показ. Отдельного приложения для передачи экрана iOS пока нет.
+- **Недавние → История просмотра** хранит до 100 видео на устройстве. Откройте ролик заново или удалите одну запись либо весь список. Для встроенных эфиров учитывается открытие плеера.
+- В **Выбрать видео → Twitch или Kick** ищите канал по названию или вставьте ссылку. Если сеть недоступна, поиск по подборке остаётся доступен. Трансляции зависят от разрешений площадки и могут идти с разной задержкой.
+- На Windows и Linux прежние файлы запуска открывают обновлённую веб-версию. Переустановка не нужна.
 
 ## Настройки · Settings
 
@@ -74,7 +82,7 @@ npm start
 
 ### Android
 
-В `android/` находятся манифест, ресурсы и Smali, восстановленные из выпущенного APK 14. Оригинальный Java-проект не сохранился. Для своей сборки нужны JDK 17+, [Apktool 2.11.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.11.1) и Android SDK Build Tools 35.0.0. Команды рассчитаны на утилиты в PATH и существующий собственный ключ в my-release.jks.
+В `android/` находятся манифест, ресурсы и Smali, с поддержкой демонстрации экрана через MediaProjection в APK 15. Оригинальный Java-проект не сохранился. Для своей сборки нужны JDK 17+, [Apktool 2.11.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.11.1) и Android SDK Build Tools 35.0.0. Команды рассчитаны на утилиты в PATH и существующий собственный ключ в my-release.jks.
 
 ```sh
 apktool b android -o unsigned.apk

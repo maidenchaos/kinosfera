@@ -1566,6 +1566,11 @@
     .line 208
     invoke-super {p0, p1, p2, p3}, Landroid/app/Activity;->onActivityResult(IILandroid/content/Intent;)V
 
+    const/16 v0, 0x72
+    if-ne p1, v0, :ordinary
+    invoke-static {p0,p2,p3}, Lapp/kinosfera/watchalt/Projection;->result(Lapp/kinosfera/watchalt/Main;ILandroid/content/Intent;)V
+    return-void
+    :ordinary
     .line 209
     const/16 v0, 0x29
 
@@ -1798,7 +1803,7 @@
 
     invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    const-string v4, " Kinosfera/12"
+    const-string v4, " Kinosfera/15"
 
     invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
@@ -1934,6 +1939,7 @@
 
 .method protected onDestroy()V
     .locals 1
+    invoke-static {p0}, Lapp/kinosfera/watchalt/Projection;->cancel(Lapp/kinosfera/watchalt/Main;)V
 
     .line 337
     invoke-static {}, Lapp/kinosfera/watchalt/Main;->releaseAudio()V

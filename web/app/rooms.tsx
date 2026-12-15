@@ -1,6 +1,6 @@
 "use client";
 
-import {tr} from './locale'
+import { tr } from "./locale";
 import { invitation } from "./domain";
 import { useLevel } from "./levels";
 import { audible, updateListening } from "./listening";
@@ -55,7 +55,10 @@ export function Inbox() {
   }, []);
   return rooms.length ? (
     <div className="inbox">
-      <h3>{tr("Приглашения · ")}{rooms.length}</h3>
+      <h3>
+        {tr("Приглашения · ")}
+        {rooms.length}
+      </h3>
       {rooms.map((r) => (
         <div key={r.id}>
           <a href={"/?room=" + r.id}>
@@ -156,7 +159,9 @@ export function Invites({ a, host, listed, request, me, open }: any) {
       <p>
         {listed
           ? tr("Видна в лобби. Войти может любой пользователь.")
-          : tr("Комната скрыта из лобби. Вход по приглашению или действующей ссылке.")}
+          : tr(
+              "Комната скрыта из лобби. Вход по приглашению или действующей ссылке.",
+            )}
       </p>
       {host && (
         <button
@@ -176,14 +181,21 @@ export function Invites({ a, host, listed, request, me, open }: any) {
         <>
           <h3>{tr("Вход по ссылке")}</h3>
           <p>
-            {tr("Любой, кто получит ссылку, сможет войти без регистрации и читать историю чата. ")}</p>
+            {tr(
+              "Любой, кто получит ссылку, сможет войти без регистрации и читать историю чата.",
+            )}
+          </p>
           {url && link.expires > Date.now() ? (
             <>
               <p>
-                {tr("Действует до ")}{new Date(link.expires).toLocaleString(document.documentElement.lang)}
+                {tr("Действует до ")}
+                {new Date(link.expires).toLocaleString(
+                  document.documentElement.lang,
+                )}
               </p>
               <button className="new" disabled={busy} onClick={copyLink}>
-                {tr("Скопировать ссылку ")}</button>
+                {tr("Скопировать ссылку")}
+              </button>
               <button
                 className="new"
                 disabled={busy}
@@ -200,13 +212,15 @@ export function Invites({ a, host, listed, request, me, open }: any) {
                   }
                 }}
               >
-                {tr("Поделиться ссылкой ")}</button>
+                {tr("Поделиться ссылкой")}
+              </button>
               <button
                 className="new"
                 disabled={busy}
                 onClick={() => editLink(true)}
               >
-                {tr("Отозвать ссылку ")}</button>
+                {tr("Отозвать ссылку")}
+              </button>
             </>
           ) : (
             <button
@@ -214,7 +228,8 @@ export function Invites({ a, host, listed, request, me, open }: any) {
               disabled={busy || !link}
               onClick={() => editLink(false)}
             >
-              {tr("Создать ссылку на 24 часа ")}</button>
+              {tr("Создать ссылку на 24 часа")}
+            </button>
           )}
         </>
       )}
@@ -230,7 +245,8 @@ export function Invites({ a, host, listed, request, me, open }: any) {
             }
           }}
         >
-          {tr("Скопировать ссылку ")}</button>
+          {tr("Скопировать ссылку")}
+        </button>
       )}
       {host && (
         <>
@@ -260,7 +276,8 @@ export function Invites({ a, host, listed, request, me, open }: any) {
       {!host && !listed && <p>{tr("Приглашения отправляет владелец.")}</p>}
       {err && <p role="status">{tr(err)}</p>}
       <a className="new" href="/">
-        {tr("Вернуться в лобби ")}</a>
+        {tr("Вернуться в лобби")}
+      </a>
     </div>
   );
 }
@@ -330,7 +347,7 @@ function VoiceFace({ a, p, local, photo, session, manage, quiet }: any) {
           )}
         </span>
       </Hold>
-      <b>{local?tr(label):label}</b>
+      <b>{local ? tr(label) : label}</b>
     </div>
   );
 }
@@ -360,14 +377,16 @@ function meterFor(ctx: AudioContext, stream: MediaStream) {
     return null;
   }
 }
-import {Settings as Gear} from 'lucide-react'
+import { Settings as Gear } from "lucide-react";
 export function Voice({
+  tools,
   videoLevel,
   setVideoLevel,
   adjustable,
   a,
   listed,
-  invite,request,
+  invite,
+  request,
   speakers,
   photo,
   onActive,
@@ -865,9 +884,12 @@ export function Voice({
     }
   }
   const v = live.current;
-  const panel=useRef<HTMLDialogElement>(null)
- const settingsTitle=document.documentElement.lang==='en'?'Room settings':'Настройки комнаты'
- const faces = active
+  const panel = useRef<HTMLDialogElement>(null);
+  const settingsTitle =
+    document.documentElement.lang === "en"
+      ? "Room settings"
+      : "Настройки комнаты";
+  const faces = active
     ? [
         { peer: v?.peer || "self", name: a.name, muted, isHost: a.host },
         ...peers,
@@ -876,7 +898,17 @@ export function Voice({
   return (
     <>
       <div className="voice">
-        <button type="button" className="gearButton" title={settingsTitle} aria-label={settingsTitle} aria-haspopup="dialog" onClick={()=>panel.current?.showModal()}><Gear size={24} strokeWidth={2.2}/></button>
+        {tools}
+        <button
+          type="button"
+          className="gearButton"
+          title={settingsTitle}
+          aria-label={settingsTitle}
+          aria-haspopup="dialog"
+          onClick={() => panel.current?.showModal()}
+        >
+          <Gear size={24} strokeWidth={2.2} />
+        </button>
         {!active ? (
           <button className="talk" onClick={busy ? stop : start}>
             <Mic size={17} />
@@ -939,7 +971,8 @@ export function Voice({
                 fallback(live.current);
               }}
             >
-              {tr("Нет звука? Через сервер ")}</button>
+              {tr("Нет звука? Через сервер")}
+            </button>
           ))}
         {msg && (
           <button
@@ -952,45 +985,90 @@ export function Voice({
           </button>
         )}
       </div>
-      <dialog ref={panel} className="roomPanel" aria-label={settingsTitle} onClick={e=>{if(e.target===panel.current)panel.current?.close()}}>
- <div className="roomInner">
- <div className="roomTitle"><Gear size={22}/><h2>{settingsTitle}</h2><button aria-label={tr('Закрыть')} onClick={()=>panel.current?.close()}><X size={21}/></button></div>
- <div className="roomAccess">{listed?<Globe size={19}/>:<LockKeyhole size={19}/>}<strong>{listed?tr('Публичная'):tr('Приватная')}</strong>
- {a.host&&<button onClick={()=>{if(listed||confirm(tr('Открыть всем доступ к видео и истории чата?'))){panel.current?.close();request(listed?'unlist':'publish')}}}>{listed?tr('Сделать приватной'):tr('Сделать публичной')}</button>}</div>
- <div className="personalMix" role="group" aria-label={tr("Личная громкость")}>
-        <span>{tr("Только у меня")}</span>
-        <label>
-          {tr("Голоса ")}<input
-            type="range"
-            min="0"
-            max="200"
-            step="1"
-            aria-label={tr("Громкость голосов")}
-            value={gain}
-            onChange={(e) => setGain(+e.target.value)}
-          />
-          <output>{gain}%</output>
-        </label>
-        {adjustable ? (
-          <label>
-            {tr("Видео ")}<input
-              type="range"
-              min="0"
-              max="100"
-              step="1"
-              aria-label={tr("Громкость видео")}
-              value={videoLevel ?? 100}
-              onChange={(e) => setVideoLevel(+e.target.value)}
-            />
-            <output>{videoLevel ?? 100}%</output>
-          </label>
-        ) : (
-          <small>{tr("Этот источник не поддерживает регулировку видео")}</small>
-        )}
-      </div>
-      </div></dialog>
- {faces.length > 0 && (
-        <div className="voiceStrip" aria-label={tr("Участники голосового чата")}>
+      <dialog
+        ref={panel}
+        className="roomPanel"
+        aria-label={settingsTitle}
+        onClick={(e) => {
+          if (e.target === panel.current) panel.current?.close();
+        }}
+      >
+        <div className="roomInner">
+          <div className="roomTitle">
+            <Gear size={22} />
+            <h2>{settingsTitle}</h2>
+            <button
+              aria-label={tr("Закрыть")}
+              onClick={() => panel.current?.close()}
+            >
+              <X size={21} />
+            </button>
+          </div>
+          <div className="roomAccess">
+            {listed ? <Globe size={19} /> : <LockKeyhole size={19} />}
+            <strong>{listed ? tr("Публичная") : tr("Приватная")}</strong>
+            {a.host && (
+              <button
+                onClick={() => {
+                  if (
+                    listed ||
+                    confirm(tr("Открыть всем доступ к видео и истории чата?"))
+                  ) {
+                    panel.current?.close();
+                    request(listed ? "unlist" : "publish");
+                  }
+                }}
+              >
+                {listed ? tr("Сделать приватной") : tr("Сделать публичной")}
+              </button>
+            )}
+          </div>
+          <div
+            className="personalMix"
+            role="group"
+            aria-label={tr("Личная громкость")}
+          >
+            <span>{tr("Только у меня")}</span>
+            <label>
+              {tr("Голоса")}
+              <input
+                type="range"
+                min="0"
+                max="200"
+                step="1"
+                aria-label={tr("Громкость голосов")}
+                value={gain}
+                onChange={(e) => setGain(+e.target.value)}
+              />
+              <output>{gain}%</output>
+            </label>
+            {adjustable ? (
+              <label>
+                {tr("Видео")}
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  aria-label={tr("Громкость видео")}
+                  value={videoLevel ?? 100}
+                  onChange={(e) => setVideoLevel(+e.target.value)}
+                />
+                <output>{videoLevel ?? 100}%</output>
+              </label>
+            ) : (
+              <small>
+                {tr("Этот источник не поддерживает регулировку видео")}
+              </small>
+            )}
+          </div>
+        </div>
+      </dialog>
+      {faces.length > 0 && (
+        <div
+          className="voiceStrip"
+          aria-label={tr("Участники голосового чата")}
+        >
           {faces.map((p: any, i: number) => (
             <VoiceFace
               quiet={ignored.has(p.member)}

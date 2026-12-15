@@ -172,6 +172,8 @@
 .method public onPageStarted(Landroid/webkit/WebView;Ljava/lang/String;Landroid/graphics/Bitmap;)V
     .locals 0
 
+    iget-object p2, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    invoke-static {p2}, Lapp/kinosfera/watchalt/Projection;->cancel(Lapp/kinosfera/watchalt/Main;)V
     .line 85
     return-void
 .end method
@@ -200,6 +202,12 @@
 
     move-result-object p1
 
+    iget-object v1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    invoke-static {v1,p1}, Lapp/kinosfera/watchalt/Projection;->link(Lapp/kinosfera/watchalt/Main;Ljava/lang/String;)Z
+    move-result v1
+    if-eqz v1, :normal
+    return v1
+    :normal
     .line 117
     new-instance v1, Ljava/lang/StringBuilder;
 

@@ -190,6 +190,119 @@ export async function POST(req: Request) {
     ).first())
   )
     return deny();
+  if (action === "screen") {
+    if (
+      typeof video !== "string" ||
+      !/^https:\/\/screen\.invalid\/[a-f0-9]{24}$/.test(video) ||
+      typeof target !== "string" ||
+      !/^[a-f0-9-]{36}$/.test(target) ||
+      !(await q(
+        "SELECT 1 FROM rooms WHERE id=? AND video=? AND finished=0",
+        room,
+        video,
+      ).first())
+    )
+      return deny();
+    if (
+      publicKey != null &&
+      (typeof publicKey !== "string" || !/^[A-Za-z0-9+/]{87}=$/.test(publicKey))
+    )
+      return deny();
+    if (host && packets) {
+      if (
+        !publicKey ||
+        !Array.isArray(packets) ||
+        packets.length > 12 ||
+        packets.some(
+          (p) =>
+            typeof p?.id !== "string" ||
+            typeof p.data !== "string" ||
+            p.data.length > 65000,
+        )
+      )
+        return deny();
+      if (packets.length)
+        await db.batch(
+          packets.map((p) =>
+            q(
+              "UPDATE screen_peers SET frame=?,sender_key=?,frame_at=? WHERE room=? AND broadcast=? AND peer=? AND viewer_key IS NOT NULL AND " +
+                guard,
+              p.data,
+              publicKey,
+              now,
+              room,
+              video,
+              p.id,
+              ...auth,
+            ),
+          ),
+        );
+      return Response.json({ ok: true });
+    }
+    if (
+      body != null &&
+      (typeof body !== "string" ||
+        body.length > 40000 ||
+        !body.startsWith("v=0"))
+    )
+      return deny();
+    if (host) {
+      if (body)
+        await q(
+          "UPDATE screen_peers SET answer=? WHERE room=? AND broadcast=? AND peer=? AND " +
+            guard,
+          body,
+          room,
+          video,
+          target,
+          ...auth,
+        ).run();
+      else await q("DELETE FROM screen_peers WHERE seen<?", now - 20000).run();
+      return Response.json({
+        peers: (
+          await q(
+            "SELECT peer,offer,viewer_key FROM screen_peers WHERE room=? AND broadcast=? AND seen>? ORDER BY seen DESC LIMIT 12",
+            room,
+            video,
+            now - 17000,
+          ).all()
+        ).results,
+      });
+    }
+    if (body)
+      await q(
+        "INSERT OR IGNORE INTO screen_peers(room,broadcast,peer,offer,answer,seen) VALUES(?,?,?,?,NULL,?)",
+        room,
+        video,
+        target,
+        body,
+        now,
+      ).run();
+    else
+      await q(
+        "UPDATE screen_peers SET seen=?,viewer_key=? WHERE room=? AND broadcast=? AND peer=?",
+        now,
+        publicKey || null,
+        room,
+        video,
+        target,
+      ).run();
+    return Response.json(
+      (await q(
+        "SELECT answer,sender_key,CASE WHEN frame_at>? THEN frame END AS frame FROM screen_peers WHERE room=? AND broadcast=? AND peer=?",
+        now - 6000,
+        room,
+        video,
+        target,
+      ).first()) || {},
+    );
+  }
+  if (host && ["finish", "control", "transfer"].includes(action))
+    await q(
+      "DELETE FROM screen_peers WHERE room=? AND " + guard,
+      room,
+      ...auth,
+    ).run();
   if (["transfer", "silence", "unsilence"].includes(action)) {
     const fail = (error: string) => Response.json({ error }, { status: 409 });
     if (
