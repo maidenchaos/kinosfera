@@ -1,0 +1,17 @@
+node_modules/
+data/
+.env*
+*.pem
+*.jks
+*.keystore
+*.key
+*.sqlite*
+android/build/
+android/dist/
+web/public/app.js
+web/public/app.css
+desktop/*.res
+desktop/*.ico
+desktop/*.exe
+desktop/*.AppImage
+*.apk

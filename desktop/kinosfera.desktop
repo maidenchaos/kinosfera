@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kinosfera
+Name[ru]=Киносфера
+Exec=AppRun
+Icon=kinosfera
+Categories=AudioVideo;Video;
+Terminal=false

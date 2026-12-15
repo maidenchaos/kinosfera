@@ -1,26 +1,14 @@
-<!doctype html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>Киносфера — смотрим вместе</title>
-<style>body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at top,#234460,#090c18 75%);color:white;font:16px system-ui;text-align:center}a{display:inline-block;background:#97f2df;color:#092436;border-radius:22px;padding:12px 24px;text-decoration:none;font-weight:600}</style>
-<main><h1>Киносфера</h1><p>Открываем кинозал…</p><a href="https://kinosfera.maidenchaos.workers.dev/">Перейти в Киносферу</a></main>
-<script>
-const link=document.querySelector('a');
-const target=new URL(link.href);
-const room=new URLSearchParams(location.search).get('room');
-if(/^[a-f0-9]{24}$/.test(room||''))target.searchParams.set('room',room);
-link.href=target.href;
-async function start(){
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Киносфера</title><style>body{display:grid;place-items:center;min-height:100svh;margin:0;background:radial-gradient(at top,#28355b,#0d1020 70%);font:16px system-ui;color:white;text-align:center}main{padding:20px}a{display:block;color:#a8e9ff;padding:14px}a:first-of-type{background:#96f4d8;color:#142443;text-decoration:none;border-radius:22px;font-weight:bold}</style><main><h1>Киносфера</h1><p role="status">Проверяем доступ к комнатам…</p><a href="https://kino-access-production.up.railway.app/">Открыть через Railway</a><a href="https://kinosfera.maidenchaos.workers.dev/">Другой адрес</a><a href="./downloads.html">Скачать приложение</a></main><script>
+const [a,b]=document.links,room=new URLSearchParams(location.search).get("room");
+if(/^[a-f0-9]{24}$/.test(room||""))a.search=b.search="?room="+room;
+async function check(){
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
 try{
-const res=await fetch('./server.json',{cache:'no-store',signal:AbortSignal.timeout(2400)});
-if(!res.ok)throw Error();
-const {server,signature}=await res.json();
-const bytes=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
-const algorithm='RSASSA-PKCS1-v1_5';
-const key=await crypto.subtle.importKey('spki',bytes('MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvTmIV6Fdy9bxAoDhI2AnsmmQ4BBBscjLtwUaxzFy0Wh5RGrJq6Ous3oEyCd0plHSwB6Wd1WWnnJofSFTRDnXm2+9Whd00OQPjo+QafuBbKz4mhrQspr1SMq9R55X+ZYyXHyT4WF97g8y6L95iqYDRMRijNLYCzWrt/DCTe/kNCpoZtJa1ObVuL+NXBw7taxEP8XRegyxDAy+ToNYMsElym/rXBCIp1LbNVRmNvBQr3U533bUxG9DNpSvp1qlbdnot0ZHy2WnJVFQi1iT11OFYfbEH1qlEWKvhjaI7XrDljScL/u+OV79eUZSUxz3hTlIZm1P3u6gUGUxdsywKmQA3QIDAQAB'),{name:algorithm,hash:'SHA-256'},false,['verify']);
-if(server.startsWith('https://')&&new URL(server).origin+'/'===server&&await crypto.subtle.verify(algorithm,key,bytes(signature),new TextEncoder().encode(server))){link.href=server+target.search;}
-}catch{}
-location.replace(link.href);
+const r=await fetch(a.origin+"/api",{cache:"no-store",credentials:"omit",signal:controller.signal});
+if(!r.ok||!Array.isArray(await r.json()))throw Error();
+location.replace(a.href)
+}catch{document.querySelector("p").textContent="Лобби не ответило. Пробуем другой адрес…";location.replace(b.href)}
+finally{clearTimeout(timer)}
 }
-start();
+check()
 </script></html>
-

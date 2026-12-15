@@ -1,0 +1,1 @@
+CREATE TABLE room_links (room TEXT PRIMARY KEY, token TEXT NOT NULL, expires INTEGER NOT NULL);
