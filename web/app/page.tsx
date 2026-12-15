@@ -192,6 +192,65 @@ export default function Room() {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => tell(""), 3300);
   }
+  function acceptMessages(rows: any[]) {
+    if (!rows?.length) return;
+    chat((old) => {
+      const last = old.at(-1)?.id || 0;
+      const fresh = rows.filter((m) => m.id > last);
+      return fresh.length ? [...old, ...fresh].slice(-80) : old;
+    });
+    queue((old) =>
+      old.length
+        ? old.filter(
+            (m) => !rows.some((x) => x.mine && x.client_id === m.client_id),
+          )
+        : old,
+    );
+  }
+  useEffect(() => {
+    if (!joined || locked || lobby) return;
+    const a = session.current;
+    let done = false,
+      t: any;
+    const ac = new AbortController();
+    async function check() {
+      let delay = 135;
+      try {
+        if (!document.hidden && a.latest) {
+          const r = await fetch("/api", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "chatDelta",
+              room: a.room,
+              pass: a.pass,
+              uid: a.uid,
+              name: a.name,
+              owner: a.owner,
+              presence: a.presence,
+              cursor: a.chatCursor || 0,
+            }),
+            signal: ac.signal,
+          });
+          if (!r.ok) throw Error();
+          const d: any = await r.json();
+          if (!done && d.messages?.length) {
+            a.chatCursor = d.messages.at(-1).id;
+            acceptMessages(d.messages);
+          }
+        } else delay = 600;
+      } catch {
+        delay = 1200;
+      }
+      if (!done) t = setTimeout(check, delay);
+    }
+    check();
+    return () => {
+      done = true;
+      clearTimeout(t);
+      ac.abort();
+    };
+  }, [joined, locked, lobby]);
   async function request(action = "", extra = {}) {
     let a = session.current,
       seq = ++a.seq;
@@ -234,7 +293,9 @@ export default function Room() {
         if (action === "join") toast("Комната не найдена");
         throw Error();
       }
+      if (action === "message") acceptMessages(d.messages);
       if (seq < a.latest || seq < a.control) return;
+      a.chatCursor = Math.max(a.chatCursor || 0, d.messages.at(-1)?.id || 0);
       if (a.host !== undefined && a.host !== d.host) {
         toast(d.host ? "Теперь вы владелец комнаты" : "Корона передана");
         open("");
@@ -259,7 +320,7 @@ export default function Room() {
       people(d.users);
       roster(d.speakers || []);
       chat((old) =>
-        old.at(-1)?.id > d.messages.at(-1)?.id ? old : d.messages,
+        (old.at(-1)?.id || 0) > (d.messages.at(-1)?.id || 0) ? old : d.messages,
       );
       queue((old) =>
         old.length

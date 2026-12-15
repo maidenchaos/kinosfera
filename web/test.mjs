@@ -36,6 +36,9 @@ test("Private links expire on revocation and do not grant host rights", async (t
   await send("message", "a", null, { gif: 2 });
   assert.deepEqual((await send("join", "c", token)).messages, []);
   await send("message", "a", null, { body: "after" });
+  const delta = await send("chatDelta", "c", token, { cursor: 0 });
+  assert.deepEqual(delta.messages.map(m => m.body), ["after"]);
+  assert.deepEqual((await send("chatDelta", "c", token, { cursor: delta.messages[0].id })).messages, []);
   assert.deepEqual(
     (await send("heartbeat", "c", token)).messages.map((m) => m.body),
     ["after"],

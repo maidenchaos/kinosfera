@@ -36,6 +36,29 @@ export default function Player({
     [duration, length] = useState(film?.[3] || 0),
     [current, progress] = useState(0),
     [blocked, block] = useState(false);
+  const [attempt, reload] = useState(0);
+  const recovery = useRef<any>(null);
+  function retryLoad() {
+    clearTimeout(recovery.current);
+    ready.current = false;
+    applied.current = -1;
+    fail("");
+    block(false);
+    reload((n) => n + 1);
+  }
+  function problem(message: string, temporary: boolean) {
+    clearTimeout(recovery.current);
+    if (temporary && attempt < 2) {
+      recovery.current = setTimeout(retryLoad, 900 * (attempt + 1));
+      return;
+    }
+    fail(message);
+  }
+  function loaded() {
+    clearTimeout(recovery.current);
+    fail("");
+    ready.current = true;
+  }
   const root = useRef<any>(null),
     media = useRef<any>(null),
     yt = useRef<any>(null),
@@ -313,8 +336,7 @@ export default function Player({
           events: {
             onReady() {
               if (gone) return;
-              fail("");
-              ready.current = true;
+              loaded();
               applyLevel();
               sync();
             },
@@ -322,11 +344,13 @@ export default function Player({
               block(true);
             },
             onError(e: any) {
-              fail(
-                "Ошибка YouTube " +
-                  e.data +
-                  ". Проверьте доступность ролика и разрешение на встраивание.",
-              );
+              if (!gone)
+                problem(
+                  "Ошибка YouTube " +
+                    e.data +
+                    ". Проверьте доступность ролика и разрешение на встраивание.",
+                  e.data === 5,
+                );
             },
             onStateChange(e: any) {
               if (gone) return;
@@ -337,6 +361,7 @@ export default function Player({
               if (e.data === 1) {
                 window.dispatchEvent(new Event("kino-video-playing"));
                 block(false);
+                clearTimeout(recovery.current);
                 fail("");
                 if (!last.current.playing)
                   control(e.target.getCurrentTime() || 0, true);
@@ -353,6 +378,7 @@ export default function Player({
           },
         });
       }
+      if (attempt && !w.YT?.Player) doc.getElementById("yt-api")?.remove();
       if (!doc.getElementById("yt-api")) {
         let script = doc.createElement("script");
         script.id = "yt-api";
@@ -363,20 +389,22 @@ export default function Player({
     }
     const tick = setInterval(sync, 350),
       timeout = setTimeout(() => {
-        if (!ready.current && !youtube)
-          fail(
+        if (!ready.current)
+          problem(
             "Видео недоступно. Проверьте соединение или выберите другой источник.",
+            true,
           );
       }, 15000);
     return () => {
       gone = true;
+      clearTimeout(recovery.current);
       clearTimeout(timer);
       clearTimeout(timeout);
       clearInterval(tick);
       ready.current = false;
       yt.current?.destroy?.();
     };
-  }, [active]);
+  }, [active, attempt]);
   function toggle() {
     if (!host) {
       if (s.playing) {
@@ -422,6 +450,7 @@ export default function Player({
       {active ? (
         youtube ? (
           <div
+            key={attempt}
             style={host ? {} : { pointerEvents: "none" }}
             className="movie"
             ref={media}
@@ -446,6 +475,8 @@ export default function Player({
           </div>
         ) : (
           <video
+            key={attempt}
+            preload="auto"
             tabIndex={host ? 0 : -1}
             disablePictureInPicture={!host}
             style={host ? {} : { pointerEvents: "none" }}
@@ -460,14 +491,15 @@ export default function Player({
             ref={media}
             src={s.video}
             onLoadedMetadata={() => {
-              ready.current = true;
+              loaded();
               applyLevel();
               report();
               sync();
             }}
-            onError={() =>
-              fail(
+            onError={(e) =>
+              problem(
                 "Не удалось открыть видео. Нужна прямая ссылка на файл MP4 или WebM.",
+                e.currentTarget.error?.code !== 4 || attempt === 0,
               )
             }
             onEnded={() => {
@@ -499,6 +531,9 @@ export default function Player({
       {error ? (
         <div className="error">
           {tr(error)}
+          <button className="new" onClick={retryLoad}>
+            {tr("Повторить")}
+          </button>
           {youtube && (
             <a
               style={{

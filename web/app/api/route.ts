@@ -438,6 +438,24 @@ export async function POST(req: Request) {
         ...auth,
       ).run();
   }
+  if (action === "chatDelta") {
+    if (!Number.isSafeInteger(cursor) || cursor < 0) return deny();
+    const rows = await q(
+      "SELECT m.id,m.client_id,m.name,m.member,m.isHost,m.body,m.sent,m.gif,p.revision,CASE WHEN m.author IS NULL THEN m.uid=? ELSE m.author=? END AS mine FROM messages m LEFT JOIN portraits p ON p.username=m.author WHERE m.room=? AND m.sent>? AND m.id>? AND m.id>" +
+        boundary +
+        " ORDER BY m.id DESC LIMIT 80",
+      uid,
+      me?.username || null,
+      room,
+      now - 86400000,
+      cursor,
+      ...bounds,
+    ).all();
+    return Response.json(
+      { messages: rows.results.reverse() },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
   const silenced =
     !host &&
     !!(await q(
@@ -577,16 +595,16 @@ export async function POST(req: Request) {
       }
       ops.push(
         q(
-          "SELECT id,sender,payload FROM voice_packets WHERE room=? AND target=? AND id>? AND sent>? ORDER BY id LIMIT 32",
+          "SELECT id,sender,payload,sent FROM voice_packets WHERE room=? AND target=? AND id>? AND sent>? ORDER BY id DESC LIMIT 48",
           room,
           peer,
           cursor,
-          now - 1800,
+          now - 650,
         ),
       );
       const result = await db.batch(ops);
       return Response.json(
-        { packets: result.at(-1).results },
+        { packets: result.at(-1).results.reverse(), now: Date.now() },
         { headers: { "Cache-Control": "no-store" } },
       );
     }

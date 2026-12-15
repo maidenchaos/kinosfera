@@ -2,7 +2,7 @@ class VoiceCapture extends AudioWorkletProcessor {
  constructor(){
   super()
   this.sum=this.count=this.phase=this.index=0
-  this.chunk=new Uint8Array(2400)
+  this.chunk=new Uint8Array(480)
  }
  process(inputs){
   const samples=inputs[0]?.[0]

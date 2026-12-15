@@ -668,7 +668,7 @@ export function Voice({
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Error();
       try {
-        v.ctx = new AudioContext();
+        v.ctx = new AudioContext({ latencyHint: "interactive" });
         v.bus = v.ctx.createGain();
         v.bus.gain.value = gainRef.current / 100;
         const limiter = v.ctx.createDynamicsCompressor();
@@ -735,6 +735,10 @@ export function Voice({
         };
         v.links.set(target, l);
         pc.ontrack = (e) => {
+          try {
+            (e.receiver as any).playoutDelayHint = 0;
+            (e.receiver as any).jitterBufferTarget = 40;
+          } catch {}
           const remote = e.streams[0] || new MediaStream([e.track]);
           l.source?.disconnect();
           l.meter?.close();
@@ -881,7 +885,17 @@ export function Voice({
               } catch {}
             }
           }
-          v.timer = setTimeout(poll, 1400);
+          v.timer = setTimeout(
+            poll,
+            v.relay
+              ? 850
+              : others.some(
+                    (p: any) =>
+                      v.links.get(p.peer)?.pc.connectionState !== "connected",
+                  )
+                ? 350
+                : 900,
+          );
         } catch (e: any) {
           if (live.current === v) {
             if (e.status === 403) {

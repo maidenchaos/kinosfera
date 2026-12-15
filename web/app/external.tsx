@@ -16,6 +16,7 @@ export default function External({
   s,
   control,
 }: any) {
+  const [attempt, reload] = useState(0);
   const [running, setRunning] = useState(false);
   const ref = useRef<HTMLIFrameElement>(null),
     latest = useRef(s),
@@ -162,6 +163,7 @@ export default function External({
   return (
     <div className="screen">
       <iframe
+        key={attempt}
         tabIndex={host ? 0 : -1}
         style={host ? {} : { pointerEvents: "none" }}
         ref={ref}
@@ -185,6 +187,16 @@ export default function External({
       {problem && (
         <div className="error">
           {tr("Источник не разрешил воспроизведение. Выберите другое видео.")}
+          <button
+            className="new"
+            onClick={() => {
+              fail(false);
+              info.current.ready = false;
+              reload((n) => n + 1);
+            }}
+          >
+            {tr("Повторить")}
+          </button>
         </div>
       )}
     </div>

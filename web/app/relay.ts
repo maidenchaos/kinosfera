@@ -54,7 +54,7 @@ export async function audioRelay(
   warning: (msg: string) => void,
 ) {
   const ctx: AudioContext = v.ctx;
-  await ctx.audioWorklet.addModule("/voice-capture.js");
+  await ctx.audioWorklet.addModule("/voice-capture.js?v=18");
   if (v.closed || !v.relay) return;
   const node = new AudioWorkletNode(ctx, "voice-capture");
   let source: MediaStreamAudioSourceNode,
@@ -74,7 +74,8 @@ export async function audioRelay(
       return;
     }
     queue.push(e.data);
-    if (queue.length > 4) queue.shift();
+    while (queue.length > 1 && queue.length * queue[0].length > 2880)
+      queue.shift();
   };
   connect();
   // Silent worklet output keeps capture scheduled without microphone monitoring.
@@ -108,8 +109,12 @@ export async function audioRelay(
     const start = performance.now();
     try {
       const chunks = queue.splice(0);
-      const bytes = new Uint8Array(2400 * chunks.length);
-      chunks.forEach((c, i) => bytes.set(c, 2400 * i));
+      const bytes = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+      let offset = 0;
+      for (const c of chunks) {
+        bytes.set(c, offset);
+        offset += c.length;
+      }
       const peers = v.others.filter((p: any) => p.publicKey).slice(0, 16);
       const packets =
         !v.muted && bytes.length
@@ -124,6 +129,8 @@ export async function audioRelay(
       const result = await exchange({ packets, cursor });
       for (const packet of result.packets) {
         cursor = Math.max(cursor, packet.id);
+        if (result.now - packet.sent > 340 || performance.now() - start > 1000)
+          continue;
         const peer = peers.find((p: any) => p.peer === packet.sender);
         if (!peer || peer.muted || peer.forced || v.ignored?.has(peer.member))
           continue;
@@ -148,11 +155,12 @@ export async function audioRelay(
           const play = ctx.createBufferSource();
           play.buffer = buffer;
           play.connect(v.bus || ctx.destination);
+          if ((next.get(peer.peer) || 0) - ctx.currentTime > 0.24)
+            discard(peer.peer);
           const when = Math.max(
-            ctx.currentTime + 0.025,
+            ctx.currentTime + 0.018,
             next.get(peer.peer) || 0,
           );
-          if (when - ctx.currentTime > 1) continue;
           if (!scheduled.has(peer.peer)) scheduled.set(peer.peer, new Set());
           const group = scheduled.get(peer.peer)!;
           group.add(play);
@@ -166,7 +174,7 @@ export async function audioRelay(
       if (!ended) warning("Восстанавливаем голосовую связь…");
     }
     if (!ended)
-      timer = setTimeout(run, Math.max(30, 380 - (performance.now() - start)));
+      timer = setTimeout(run, Math.max(8, 85 - (performance.now() - start)));
   }
   run();
 }
