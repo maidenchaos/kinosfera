@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Киносфера — смотрим вместе</title>
+<style>body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at top,#234460,#090c18 75%);color:white;font:16px system-ui;text-align:center}a{display:inline-block;background:#97f2df;color:#092436;border-radius:22px;padding:12px 24px;text-decoration:none;font-weight:600}</style>
+<main><h1>Киносфера</h1><p>Открываем кинозал…</p><a href="https://kinosfera.maidenchaos.workers.dev/">Перейти в Киносферу</a></main>
+<script>
+const link=document.querySelector('a');
+const target=new URL(link.href);
+const room=new URLSearchParams(location.search).get('room');
+if(/^[a-f0-9]{24}$/.test(room||''))target.searchParams.set('room',room);
+link.href=target.href;
+location.replace(link.href);
+</script></html>
