@@ -81,6 +81,7 @@ export function Cast({ a, host, stream, video, stop }: any) {
           action: "screen",
           room: a.room,
           pass: a.pass,
+          presence: a.presence,
           owner: a.owner,
           uid: a.uid,
           name: a.name,

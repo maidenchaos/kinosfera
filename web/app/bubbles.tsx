@@ -44,6 +44,7 @@ function useMedia(session: any, key?: string) {
           name,
           owner,
           pass: session.pass,
+          presence: session.presence,
           action: "chatMedia",
           target: key,
         }),

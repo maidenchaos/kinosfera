@@ -164,7 +164,7 @@ async function vkSearch(query: string, page: number) {
         "",
       ]);
   };
-  const q = "site%3Avkvideo.ru%2Fvideo%20" + term;
+  const q = "site%3Avkvideo.ru%20" + term;
   const urls = [
     "https://www.bing.com/search?format=rss&first=" +
       (page * 10 + 1) +
@@ -172,6 +172,12 @@ async function vkSearch(query: string, page: number) {
       q,
     "https://html.duckduckgo.com/html/?q=" + q + "&s=" + page * 30,
   ];
+  urls.push(
+    "https://www.bing.com/search?format=rss&first=" +
+      (page * 10 + 1) +
+      "&q=site%3Avk.com%2Fvideo%20" +
+      term,
+  );
   if (!page) urls.push("https://vkvideo.ru/?q=" + term);
   await Promise.allSettled(
     urls.map(async (url) => {

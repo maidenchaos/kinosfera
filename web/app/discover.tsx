@@ -105,29 +105,31 @@ export default function Discover({
       setEnd(false);
     }
     fail("");
-    if (cinema || recent || !q.trim() || q.startsWith("https://")) {
+    const term = q.trim() || (vk ? (tag === "Все" ? "видео" : tag) : "");
+    if (cinema || recent || !term || q.startsWith("https://")) {
       wait(false);
       return;
     }
     const controller = new AbortController();
     wait(true);
     const timer = setTimeout(async () => {
-      const routes = vk
-        ? ["find"]
-        : only === "YouTube"
-          ? ["find"]
-          : only
-            ? ["web"]
-            : ["find", "web"];
+      const routes =
+        vk || provider === "VK Видео"
+          ? ["vk"]
+          : only === "YouTube"
+            ? ["find"]
+            : only
+              ? ["web"]
+              : ["find", "web"];
       await Promise.all(
         routes.map(async (route) => {
           try {
             const res = await fetch(
               "/" +
-                route +
+                (route === "vk" ? "find" : route) +
                 "?q=" +
-                encodeURIComponent(q.trim()) +
-                (vk ? "&platform=vk&page=" + page : ""),
+                encodeURIComponent(term) +
+                (route === "vk" ? "&platform=vk&page=" + page : ""),
               { signal: controller.signal },
             );
             if (!res.ok) {
@@ -151,7 +153,7 @@ export default function Discover({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [q, only, cinema, recent, page]);
+  }, [q, only, cinema, recent, page, vk ? tag : "", provider]);
   const rows = useMemo(() => {
     if (cinema) return [];
     const n = clean(q);
@@ -173,7 +175,7 @@ export default function Discover({
     const list = recent
       ? history.filter(match)
       : vk
-        ? [...remote, ...matches]
+        ? remote
         : [...matches, ...remote];
     if (!recent && (n || provider === "Internet Archive") && !channel)
       for (const [id, title, year] of arch) {
@@ -192,6 +194,7 @@ export default function Discover({
       if (seen.has(x[0]) || (provider !== "Все" && providerOf(x) !== provider))
         return false;
       if (
+        !vk &&
         tag !== "Все" &&
         !(tag === "Мосфильм"
           ? x[2].includes("Мосфильм") || vk
@@ -233,7 +236,20 @@ export default function Discover({
     } else if (channel && q.trim()) searchService(only, q);
   }
   const tags = vk
-    ? ["Все", "Комедии", "Драмы", "Военный", "Приключения"]
+    ? [
+        "Все",
+        "Музыка",
+        "Игры",
+        "Спорт",
+        "Блоги",
+        "Юмор",
+        "Наука",
+        "Новости",
+        "Путешествия",
+        "Технологии",
+        "Клипы",
+        "Фильмы",
+      ]
     : ["Все", "Мосфильм", "Мультфильмы", "Больше часа"];
   return (
     <div className={"discover " + (channel ? "feed" : "")}>
@@ -300,6 +316,10 @@ export default function Discover({
                 key={t}
                 className={tag === t && !recent ? "chosen" : ""}
                 onClick={() => {
+                  if (vk) {
+                    setPage(0);
+                    type("");
+                  }
                   mark(t);
                   toggle(false);
                   more(18);
@@ -316,14 +336,14 @@ export default function Discover({
                 : q
                   ? tr("Результаты")
                   : vk
-                    ? tr("Фильмы «Мосфильма»")
+                    ? tr(tag)
                     : tr("Рекомендации")}
             </span>
             <button
               onClick={() =>
-                android && !q
+                android && !q && (!vk || tag === "Все")
                   ? location.assign(vk ? "/pick-vk" : "/pick-youtube")
-                  : searchService(only, q)
+                  : searchService(only, q || (vk && tag !== "Все" ? tag : ""))
               }
             >
               {q ? tr("Больше на ") : tr("Открыть ")}
@@ -361,45 +381,79 @@ export default function Discover({
               )}
             </p>
           )}
+          {vk && !recent && (
+            <button
+              className="new"
+              onClick={() =>
+                android && !q
+                  ? location.assign("/pick-vk")
+                  : searchService(only, q)
+              }
+            >
+              {tr("Весь каталог VK Видео")} <ExternalLink size={16} />
+            </button>
+          )}
           {busy && <div className="progressline" />}
           {err && <p>{tr(err)}</p>}
-          {!rows.length && !busy && (
+          {vk && !rows.length && !busy && !recent ? (
             <p>
-              {recent
-                ? tr("Здесь появятся выбранные видео.")
-                : q.startsWith("https://")
-                  ? tr("Нажмите кнопку поиска, чтобы добавить видео.")
-                  : channel
-                    ? tr("В подборке нет совпадений. Попробуйте поиск на ") +
-                      only +
-                      "."
-                    : q
-                      ? tr(
-                          "Совпадений нет. Попробуйте Google или выберите другой источник.",
-                        )
-                      : tr("Введите название фильма для поиска.")}
+              {tr(
+                "Откройте каталог VK для поиска по всем доступным вам видео или вставьте ссылку на ролик.",
+              )}
             </p>
+          ) : (
+            !rows.length &&
+            !busy && (
+              <p>
+                {recent
+                  ? tr("Здесь появятся выбранные видео.")
+                  : q.startsWith("https://")
+                    ? tr("Нажмите кнопку поиска, чтобы добавить видео.")
+                    : channel
+                      ? tr("В подборке нет совпадений. Попробуйте поиск на ") +
+                        only +
+                        "."
+                      : q
+                        ? tr(
+                            "Совпадений нет. Попробуйте Google или выберите другой источник.",
+                          )
+                        : tr("Введите название фильма для поиска.")}
+              </p>
+            )
           )}
           <div className="grid">
             {rows.slice(0, limit).map((row) => {
               const [id, title, owner, duration] = row;
-              const label = channel
-                ? vk && owner !== "VK Видео"
-                  ? "Мосфильм"
-                  : owner
-                : providerOf(row);
+              const label = channel ? owner : providerOf(row);
               return (
                 <button key={id} className="card" onClick={() => add(row)}>
                   <div>
-                    <img
-                      loading="lazy"
-                      src={thumb(row)}
-                      alt=""
-                      onError={(e) => {
-                        if (!e.currentTarget.src.endsWith("/charge.jpg"))
-                          e.currentTarget.src = "/charge.jpg";
-                      }}
-                    />
+                    {vk && !row[4] ? (
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          display: "grid",
+                          placeItems: "center",
+                          fontSize: 66,
+                          color: "#ffffff22",
+                          background: "linear-gradient(130deg,#1670c5,#273054)",
+                        }}
+                      >
+                        VK
+                      </span>
+                    ) : (
+                      <img
+                        loading="lazy"
+                        src={thumb(row)}
+                        alt=""
+                        onError={(e) => {
+                          if (!e.currentTarget.src.endsWith("/charge.jpg"))
+                            e.currentTarget.src = "/charge.jpg";
+                        }}
+                      />
+                    )}
                     <Play fill="white" />
                     {duration && <span>{duration}</span>}
                   </div>
@@ -421,7 +475,6 @@ export default function Discover({
             })}
           </div>
           {vk &&
-            q.trim() &&
             !recent &&
             !busy &&
             !end &&

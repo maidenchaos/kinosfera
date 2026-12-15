@@ -26,6 +26,7 @@ async function call(a: any, action: string, extra: any = {}) {
     body: JSON.stringify({
       room: a.room,
       pass: a.pass,
+      presence: a.presence,
       uid: a.uid,
       owner: a.owner,
       name: a.name,
@@ -53,6 +54,14 @@ export function Inbox() {
     const t = setInterval(poll, 7500);
     return () => clearInterval(t);
   }, []);
+  useEffect(() => {
+    if (!rooms.length) return;
+    const t = setTimeout(
+      () => set((old) => old.filter((r) => r.expires > Date.now())),
+      Math.max(0, Math.min(...rooms.map((r) => r.expires)) - Date.now()),
+    );
+    return () => clearTimeout(t);
+  }, [rooms]);
   return rooms.length ? (
     <div className="inbox">
       <h3>
@@ -89,16 +98,31 @@ export function Invites({ a, host, listed, request, me, open }: any) {
     [sent, update] = useState<string[]>([]),
     [err, warn] = useState(""),
     [busy, wait] = useState(false);
+  const [deadlines, dates] = useState<Record<string, number>>({});
   useEffect(() => {
     if (host && me)
       Promise.all([account("me"), call(a, "invited")])
         .then(([d, i]) => {
           set(d.ties.filter((t: any) => t.accepted));
           update(i.invited);
+          dates(
+            Object.fromEntries(
+              i.deadlines.map((r: any) => [r.recipient, r.expires]),
+            ),
+          );
         })
         .catch(() => warn("Не удалось загрузить друзей"));
   }, [host, me]);
   const [link, setLink] = useState<any>(null);
+  useEffect(() => {
+    const t = setInterval(() => {
+      const now = Date.now();
+      if (link?.token && link.expires <= now) setLink({ token: null });
+      if (sent.some((u) => deadlines[u] <= now))
+        update(sent.filter((u) => deadlines[u] > now));
+    }, 500);
+    return () => clearInterval(t);
+  }, [link, sent, deadlines]);
   const url = link?.token
     ? location.origin + "/?room=" + a.room + "#invite=" + link.token
     : "";
@@ -143,7 +167,8 @@ export function Invites({ a, host, listed, request, me, open }: any) {
     wait(true);
     warn("");
     try {
-      await call(a, remove ? "revoke" : "invite", { recipient });
+      const res = await call(a, remove ? "revoke" : "invite", { recipient });
+      dates((old) => ({ ...old, [recipient]: res.expires }));
       update(
         remove ? sent.filter((x) => x !== recipient) : [...sent, recipient],
       );
@@ -167,10 +192,7 @@ export function Invites({ a, host, listed, request, me, open }: any) {
         <button
           className="new"
           onClick={() => {
-            if (
-              listed ||
-              confirm(tr("Открыть всем доступ к видео и истории чата?"))
-            )
+            if (listed || confirm(tr("Открыть всем доступ к видео?")))
               request(listed ? "unlist" : "publish");
           }}
         >
@@ -182,7 +204,7 @@ export function Invites({ a, host, listed, request, me, open }: any) {
           <h3>{tr("Вход по ссылке")}</h3>
           <p>
             {tr(
-              "Любой, кто получит ссылку, сможет войти без регистрации и читать историю чата.",
+              "Ссылка действует 10 минут. Гости видят только новые сообщения после входа.",
             )}
           </p>
           {url && link.expires > Date.now() ? (
@@ -228,7 +250,7 @@ export function Invites({ a, host, listed, request, me, open }: any) {
               disabled={busy || !link}
               onClick={() => editLink(false)}
             >
-              {tr("Создать ссылку на 24 часа")}
+              {tr("Создать ссылку на 10 минут")}
             </button>
           )}
         </>
@@ -251,7 +273,7 @@ export function Invites({ a, host, listed, request, me, open }: any) {
       {host && (
         <>
           <h3>{tr("Пригласить друзей")}</h3>
-          <p>{tr("Приглашение появится в лобби друга.")}</p>
+          <p>{tr("Приглашение появится в лобби друга на 10 минут.")}</p>
           {Array.from(
             new Set([...friends.map((f) => f.username), ...sent]),
           ).map((u) => (
@@ -1010,10 +1032,7 @@ export function Voice({
             {a.host && (
               <button
                 onClick={() => {
-                  if (
-                    listed ||
-                    confirm(tr("Открыть всем доступ к видео и истории чата?"))
-                  ) {
+                  if (listed || confirm(tr("Открыть всем доступ к видео?"))) {
                     panel.current?.close();
                     request(listed ? "unlist" : "publish");
                   }

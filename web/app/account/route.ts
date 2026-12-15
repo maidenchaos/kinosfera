@@ -48,8 +48,9 @@ export async function POST(req: Request) {
       owned,
       rooms: (
         await q(
-          "SELECT i.room AS id,i.sender,r.title FROM invitations i JOIN rooms r ON r.id=i.room WHERE i.recipient=? ORDER BY i.sent DESC",
+          "SELECT i.room AS id,i.sender,r.title,i.sent+600000 AS expires FROM invitations i JOIN rooms r ON r.id=i.room WHERE i.recipient=? AND i.sent>? ORDER BY i.sent DESC",
           me.username,
+          now - 600000,
         ).all()
       ).results,
     });
@@ -94,7 +95,7 @@ export async function POST(req: Request) {
   }
   if (["register", "login", "google"].includes(action)) {
     const bucket = await digest(
-      (req.headers.get("x-client-address") || "shared") +
+      (req.headers.get("cf-connecting-ip") || "shared") +
         ":" +
         Math.floor(now / 300000),
     );

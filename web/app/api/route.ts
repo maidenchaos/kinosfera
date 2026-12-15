@@ -137,13 +137,19 @@ export async function POST(req: Request) {
           " AND NOT EXISTS(SELECT 1 FROM listings WHERE room=?)",
         room,
         token,
-        now + 86400000,
+        now + 600000,
         ...auth,
         room,
       ).run();
     }
     if (action === "dropLink")
       await db.batch([
+        q(
+          "UPDATE guests SET admission=NULL WHERE room=? AND admission='link' AND " +
+            guard,
+          room,
+          ...auth,
+        ),
         q("DELETE FROM room_links WHERE room=? AND " + guard, room, ...auth),
         q("DELETE FROM speakers WHERE room=? AND " + guard, room, ...auth),
         q("DELETE FROM signals WHERE room=? AND " + guard, room, ...auth),
@@ -178,19 +184,45 @@ export async function POST(req: Request) {
       pass,
       now,
     ).first());
+  const active =
+    !host && lease && action !== "join"
+      ? await q(
+          "SELECT admission FROM guests WHERE room=? AND uid=? AND member=? AND presence=? AND seen>?",
+          room,
+          uid,
+          member,
+          lease,
+          now - 90000,
+        ).first()
+      : null;
+  const access = host
+    ? "host"
+    : active?.admission ||
+      (linked
+        ? "link"
+        : me &&
+            (await q(
+              "SELECT 1 FROM invitations WHERE room=? AND recipient=? AND sent>?",
+              room,
+              me.username,
+              now - 600000,
+            ).first())
+          ? "friend"
+          : null);
   if (
-    !host &&
-    !linked &&
+    !access &&
     !(await q(
-      "SELECT 1 FROM listings WHERE room=? UNION ALL SELECT 1 FROM invitations WHERE room=? AND recipient=? UNION ALL SELECT 1 FROM former_guests WHERE room=? AND member=?",
+      "SELECT 1 FROM listings WHERE room=? UNION ALL SELECT 1 FROM former_guests WHERE room=? AND member=?",
       room,
-      room,
-      me?.username || "",
       room,
       device,
     ).first())
   )
     return deny();
+  const boundary = host
+    ? "0"
+    : "COALESCE((SELECT chat_after FROM guests WHERE room=? AND uid=? AND member=? AND presence=? AND seen>?),9223372036854775807)";
+  const bounds = host ? [] : [room, uid, member, lease, now - 90000];
   if (action === "screen") {
     if (
       typeof video !== "string" ||
@@ -434,6 +466,11 @@ export async function POST(req: Request) {
     if (action === "revoke")
       await db.batch([
         q(
+          "UPDATE guests SET admission=NULL WHERE room=? AND member=? AND admission='friend'",
+          room,
+          "u:" + recipient,
+        ),
+        q(
           "DELETE FROM invitations WHERE room=? AND recipient=?",
           room,
           recipient,
@@ -462,12 +499,23 @@ export async function POST(req: Request) {
         now,
       ).run();
     }
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, expires: now + 600000 });
   }
   if (action === "invited" && host)
     return Response.json({
+      deadlines: (
+        await q(
+          "SELECT recipient,sent+600000 AS expires FROM invitations WHERE room=? AND sent>?",
+          room,
+          now - 600000,
+        ).all()
+      ).results,
       invited: (
-        await q("SELECT recipient FROM invitations WHERE room=?", room).all()
+        await q(
+          "SELECT recipient FROM invitations WHERE room=? AND sent>?",
+          room,
+          now - 600000,
+        ).all()
       ).results.map((x: any) => x.recipient),
     });
   const roster = () =>
@@ -620,7 +668,7 @@ export async function POST(req: Request) {
       batch.push(q("UPDATE listings SET refreshed=? WHERE room=?", now, room));
     batch.push(
       q(
-        "INSERT OR REPLACE INTO guests(room,uid,name,seen,presence,isHost,member) SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM rooms WHERE id=?)",
+        "INSERT OR REPLACE INTO guests(room,uid,name,seen,presence,isHost,member,admission,chat_after) SELECT ?,?,?,?,?,?,?,?,COALESCE((SELECT chat_after FROM guests WHERE room=? AND uid=? AND member=? AND presence=? AND seen>? AND ?=1),(SELECT COALESCE(MAX(id),0) FROM messages WHERE room=?)) WHERE EXISTS(SELECT 1 FROM rooms WHERE id=?)",
         room,
         uid,
         name,
@@ -628,6 +676,14 @@ export async function POST(req: Request) {
         lease,
         host ? 1 : 0,
         member,
+        host ? null : access,
+        room,
+        uid,
+        member,
+        lease,
+        now - 90000,
+        action === "heartbeat" ? 1 : 0,
+        room,
         room,
       ),
     );
@@ -640,16 +696,22 @@ export async function POST(req: Request) {
   if (action === "chatMedia") {
     if (typeof target !== "string") return deny();
     const data = await q(
-      "SELECT p.photo AS data FROM guests g JOIN portraits p ON p.username=substr(g.member,3) AND substr(g.member,1,2)=char(117,58) WHERE g.room=? AND p.revision=? AND g.seen>? UNION ALL SELECT p.photo AS data FROM messages m JOIN portraits p ON p.username=m.author WHERE m.room=? AND p.revision=? AND m.sent>? UNION ALL SELECT data FROM chat_files WHERE room=? AND token=? AND sent>? LIMIT 1",
+      "SELECT p.photo AS data FROM guests g JOIN portraits p ON p.username=substr(g.member,3) AND substr(g.member,1,2)=char(117,58) WHERE g.room=? AND p.revision=? AND g.seen>? UNION ALL SELECT p.photo AS data FROM messages m JOIN portraits p ON p.username=m.author WHERE m.room=? AND p.revision=? AND m.sent>? AND m.id>" +
+        boundary +
+        " UNION ALL SELECT f.data FROM chat_files f JOIN messages m ON m.room=f.room AND m.gif=f.token WHERE f.room=? AND f.token=? AND f.sent>? AND m.id>" +
+        boundary +
+        " LIMIT 1",
       room,
       target,
       now - 60000,
       room,
       target,
       now - 86400000,
+      ...bounds,
       room,
       target,
       now - 86400000,
+      ...bounds,
     ).first();
     return Response.json(
       { data: data?.data || "" },
@@ -758,11 +820,14 @@ export async function POST(req: Request) {
       now - 60000,
     ),
     q(
-      "SELECT m.id,m.client_id,m.name,m.member,m.isHost,m.body,m.sent,m.gif,p.revision,CASE WHEN m.author IS NULL THEN m.uid=? ELSE m.author=? END AS mine FROM messages m LEFT JOIN portraits p ON p.username=m.author WHERE m.room=? AND m.sent>? ORDER BY m.id DESC LIMIT 80",
+      "SELECT m.id,m.client_id,m.name,m.member,m.isHost,m.body,m.sent,m.gif,p.revision,CASE WHEN m.author IS NULL THEN m.uid=? ELSE m.author=? END AS mine FROM messages m LEFT JOIN portraits p ON p.username=m.author WHERE m.room=? AND m.sent>? AND m.id>" +
+        boundary +
+        " ORDER BY m.id DESC LIMIT 80",
       uid,
       me?.username || null,
       room,
       now - 86400000,
+      ...bounds,
     ),
   );
   batch.push(roster());

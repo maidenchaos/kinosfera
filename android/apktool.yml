@@ -11,8 +11,8 @@ sdkInfo:
 packageInfo:
   forcedPackageId: 127
 versionInfo:
-  versionCode: 16
-  versionName: 16.0
+  versionCode: 17
+  versionName: 17.0
 sharedLibrary: false
 sparseResources: false
 compactEntries: false
