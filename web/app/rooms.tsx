@@ -224,8 +224,8 @@ export function Invites({ a, host, listed, request, me, open }: any) {
                 onClick={async () => {
                   try {
                     await navigator.share({
-                      title: "Киносфера",
-                      text: "Смотрим вместе в Киносфере",
+                      title: "Maidensoul",
+                      text: "Смотрим вместе в Maidensoul",
                       url,
                     });
                   } catch (e: any) {

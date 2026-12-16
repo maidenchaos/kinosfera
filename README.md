@@ -2,11 +2,11 @@
 
 <img src="desktop/kinosfera.png" width="82" alt="">
 
-# Киносфера
+# Maidensoul
 
 Смотрите фильмы и ролики вместе, даже если вы в разных городах. Хозяин комнаты управляет воспроизведением, а друзья смотрят синхронно, разговаривают и отправляют реакции. Для входа по приглашению достаточно браузера.
 
-[**Открыть веб-версию**](https://kinosfera.maidenchaos.workers.dev/) · [**Скачать для Android, Windows и Linux**](https://maidenchaos.github.io/kinosfera/downloads.html) · [Конфиденциальность](https://maidenchaos.github.io/kinosfera/privacy.html) · [Разработка](#разработка)
+[**Открыть веб-версию**](https://kinosfera.maidenchaos.workers.dev/) · [**Скачать для Android, Windows и Linux**](https://maidenchaos.github.io/kinosfera/downloads.html) · [Конфиденциальность](https://maidenchaos.github.io/kinosfera/privacy.html) ([EN](https://maidenchaos.github.io/kinosfera/privacy-en.html)) · [Разработка](#разработка)
 
 </div>
 
@@ -15,11 +15,11 @@
 | Платформа | Файл | Как запустить |
 | --- | --- | --- |
 | Android 7+ | [Connect 21 (APK)](https://maidenchaos.github.io/kinosfera/downloads/Kinosfera-Connect-21.apk) · [ZIP](https://maidenchaos.github.io/kinosfera/downloads/Kinosfera-Connect-21.zip) | Откройте скачанный APK. Connect 21 устанавливается поверх совместимой сборки с той же подписью, включая 18 и 20. |
-| Windows 10 и 11, x64 | [Kinosfera.exe](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
-| Linux, x86-64 | [Kinosfera.AppImage](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
+| Windows 10 и 11, x64 | [Maidensoul.exe](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
+| Linux, x86-64 | [Maidensoul.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
 | macOS, iOS и другие системы | [Веб-версия](https://kinosfera.maidenchaos.workers.dev/) | Откройте сайт в современном браузере. На iPhone в Safari его можно добавить на экран «Домой». |
 
-Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве.
+Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. APK Connect 21 и прежние лаунчеры могут отображаться под старым названием. Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
 
 ## Что нового в веб-версии 58
 
@@ -28,18 +28,18 @@
 - Синхронизация паузы и более быстрое восстановление демонстрации после пропуска кадров.
 - На ПК 30 FPS по умолчанию, режим до 60 FPS доступен прямо во время показа. Фактическая частота зависит от источника, компьютера и сети.
 
-См. [историю изменений](CHANGELOG.md). **58** — версия сайта, а **Connect 21** — версия отдельного Android-пакета.
+См. [историю изменений](CHANGELOG.md). **58** — версия описанного обновления сайта, а **Connect 21** — версия отдельного Android-пакета.
 
 ### Linux
 
 В каталоге загрузки выполните
 
 ```sh
-chmod +x Kinosfera.AppImage
-./Kinosfera.AppImage
+chmod +x Maidensoul.AppImage
+./Maidensoul.AppImage
 ```
 
-Если FUSE недоступен, используйте `./Kinosfera.AppImage --appimage-extract-and-run`.
+Если FUSE недоступен, используйте `./Maidensoul.AppImage --appimage-extract-and-run`.
 
 ## Что нового в архивной версии 18
 
@@ -71,7 +71,7 @@ chmod +x Kinosfera.AppImage
 
 Нажмите ⚙ рядом с друзьями в лобби или откройте **Профиль → Настройки**. Выберите русский или английский язык и один из шести фонов. Изменения применяются сразу и сохраняются на этом устройстве. Здесь же можно прочитать политику конфиденциальности.
 
-**English:** Kinosfera is an open-source watch party app with synchronized playback, voice chat and private invitations. Open **⚙ → English** in the lobby or go to **Profile → Settings**. Language and background preferences are saved on this device.
+**English:** Maidensoul is an open-source watch party app with synchronized playback, voice chat and private invitations. Open **⚙ → English** in the lobby or go to **Profile → Settings**. Language and background preferences are saved on this device.
 
 ## Как смотреть вместе
 

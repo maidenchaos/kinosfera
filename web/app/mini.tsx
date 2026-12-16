@@ -47,7 +47,7 @@ export default function Mini({ s, host }: any) {
       android = /Kinosfera\/(?:[4-9]|[1-9]\d+)/.test(navigator.userAgent);
     const signal = () =>
       w.kinoPort?.postMessage(s.playing ? "playing" : "paused");
-    document.title = (s.playing ? "▶ " : "") + s.title + " · Киносфера";
+    document.title = (s.playing ? "▶ " : "") + s.title + " · Maidensoul";
     signal();
     function fallback() {
       dock(true);
@@ -70,7 +70,7 @@ export default function Mini({ s, host }: any) {
           return;
         }
         if (/Kinosfera\/[23]/.test(navigator.userAgent)) {
-          document.title = "▣ Киносфера";
+          document.title = "▣ Maidensoul";
           return;
         }
         const video: any = screen()?.querySelector("video");

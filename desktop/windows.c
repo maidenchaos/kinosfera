@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <wchar.h>
+#define APP_NAME L"Maidensoul"
 #define SITE L"https://kino-access-production.up.railway.app/start"
 
 int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
@@ -19,6 +20,6 @@ int WINAPI WinMain(HINSTANCE app,HINSTANCE prev,LPSTR args,int show) {
         if ((INT_PTR)ShellExecuteW(NULL,L"open",exe,L"--app=" SITE L" --window-size=1280,820",NULL,SW_SHOWNORMAL)>32) return 0;
     }
     if ((INT_PTR)ShellExecuteW(NULL,L"open",SITE,NULL,NULL,SW_SHOWNORMAL)>32) return 0;
-    MessageBoxW(NULL,SITE,L"Kinosfera: open in your browser",MB_ICONINFORMATION);
+    MessageBoxW(NULL,SITE,APP_NAME L": open in your browser",MB_ICONINFORMATION);
     return 1;
 }

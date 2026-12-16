@@ -70,7 +70,7 @@ function Brand() {
   return (
     <div className="ksbrand">
       <img src="/logo.svg" alt="" />
-      {tr("киносфера")}
+      Maidensoul
     </div>
   );
 }

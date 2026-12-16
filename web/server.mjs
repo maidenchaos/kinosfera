@@ -133,5 +133,5 @@ createServer(async (req, res) => {
     else res.destroy();
   }
 }).listen(port, process.env.BIND || "127.0.0.1", () =>
-  console.log("Kinosfera ready", port),
+  console.log("Maidensoul ready", port),
 );

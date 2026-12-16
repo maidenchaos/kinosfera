@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Maidensoul
+Comment=Watch videos together
+Comment[ru]=Совместный просмотр видео
+Exec=AppRun
+Icon=maidensoul
+Categories=AudioVideo;Video;
+Terminal=false

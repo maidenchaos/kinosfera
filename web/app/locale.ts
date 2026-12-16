@@ -1,6 +1,5 @@
 import {useEffect,useState} from 'react'
 const english:Record<string,string>={"Весь каталог VK Видео":"Browse all VK Video","Откройте каталог VK для поиска по всем доступным вам видео или вставьте ссылку на ролик.":"Browse VK for all videos available to you or paste a video link.","Музыка":"Music","Игры":"Games","Спорт":"Sports","Блоги":"Vlogs","Юмор":"Comedy","Наука":"Science","Новости":"News","Путешествия":"Travel","Технологии":"Technology","Клипы":"Clips","Много попыток. Попробуйте через 5 минут.": "Too many attempts. Try again in five minutes.", "Не удалось подтвердить Google. Повторите вход.": "Google verification failed. Sign in again.", "Пароль должен содержать от 10 до 128 символов.": "Passwords must be 10–128 characters long.", "Юзернейм — от 3 до 24 латинских букв, цифр или знаков _.": "Use 3–24 letters, numbers or underscores.", "Неверный юзернейм или пароль.": "Incorrect username or password.", "Введите имя до 24 символов.": "Enter a name up to 24 characters.", "Юзернейм занят. Выберите другой.": "Username taken. Choose another.", "Войдите в аккаунт.": "Please sign in.", "Выберите другое изображение.": "Choose another image.", "Это ваш аккаунт.": "That is your account.", "Пользователь не найден.": "User not found.", "Неизвестное действие.": "Unknown action.",
- "Киносфера": "Kinosfera",
  "Вернуть видео во вкладку": "Return video to tab",
  "Ахаха": "LOL",
  "Люблю": "Love",
@@ -27,7 +26,7 @@ const english:Record<string,string>={"Весь каталог VK Видео":"Br
  "· Просмотр отдельно от комнаты. Если кинотеатр блокирует встроенную страницу, выберите «Фильмы».": "· Separate playback. If embedding is blocked, select Movies.",
  "Кинотеатр": "Streaming service",
  "Название или номер Кинопоиска": "Title or Kinopoisk ID",
- "Страница кинотеатра откроется внутри Киносферы. Возможны ограничения на встраивание и просмотр по подписке. Для синхронного просмотра выберите «Фильмы».": "Some sites restrict embedding or require a subscription. Choose Movies to watch in sync.",
+ "Страница кинотеатра откроется внутри Maidensoul. Возможны ограничения на встраивание и просмотр по подписке. Для синхронного просмотра выберите «Фильмы».": "Some sites restrict embedding or require a subscription. Choose Movies to watch in sync.",
  "Фильм": "Movie",
  "Сериал": "Series",
  "Показать ещё": "Show more",
@@ -71,7 +70,6 @@ const english:Record<string,string>={"Весь каталог VK Видео":"Br
  "Добавить найденную ссылку": "Add video link",
  "Управление ·": "Manage ·",
  "Удерживайте для управления": "Hold to manage",
- "киносфера": "kinosfera",
  "Лобби": "Lobby",
  "Ваш профиль": "Your profile",
  "Друзья и заявки": "Friends and requests",
@@ -146,10 +144,8 @@ const english:Record<string,string>={"Весь каталог VK Видео":"Br
  "В гостевом режиме аватар сохраняется на этом устройстве.": "Guest avatars are saved on this device.",
  "Подождите…": "Please wait…",
  "Сохранить": "Save",
- "· Киносфера": "· Kinosfera",
  "Окно поверх приложений недоступно. Проверьте разрешение в Android.": "Floating window unavailable",
  "Доступно мини-окно внутри страницы. Для системного окна нужен поддерживаемый браузер.": "Use the in-page mini player",
- "▣ Киносфера": "▣ Kinosfera",
  "Сначала запустите видео": "Play a video first",
  "Картинка в картинке": "Picture in picture",
  "На весь экран": "Full screen",
@@ -249,7 +245,7 @@ const english:Record<string,string>={"Весь каталог VK Видео":"Br
  "Ссылка действует 10 минут. Гости видят только новые сообщения после входа.": "Links expire in 10 minutes. Guests see only messages sent after joining.",
  "Действует до": "Valid until",
  "Скопировать ссылку": "Copy link",
- "Смотрим вместе в Киносфере": "Watch together in Kinosfera",
+ "Смотрим вместе в Maidensoul": "Watch together in Maidensoul",
  "Отправьте ссылку друзьям": "Send this link to your friends",
  "Поделиться ссылкой": "Share link",
  "Отозвать ссылку": "Revoke link",
@@ -320,7 +316,7 @@ const english:Record<string,string>={"Весь каталог VK Видео":"Br
  "Отправленные": "Sent requests",
  "Здесь появятся друзья после принятия заявки.": "Friends will appear here once a request is accepted.",
  "Открыть VK Видео в приложении": "Open VK Video in app",
- "Вставьте ссылку на публичный ролик из VK Видео или ВКонтакте. В приложении также можно выбрать «Поделиться» → «Киносфера».": "Paste a public VK Video link",
+ "Вставьте ссылку на публичный ролик из VK Видео или ВКонтакте. Можно также отправить ссылку через системное меню «Поделиться».": "Paste a public VK Video link or send it from your device’s Share menu.",
  "В комнату": "Add to room",
  "Нужна ссылка на конкретное видео с номером автора и ролика.": "Choose a specific video link.",
  "Язык": "Language",
@@ -338,7 +334,7 @@ export function tr(value:any){
 }
 export function changeLanguage(lang:string){
  document.documentElement.lang=lang
- document.title=lang==='en'?'Kinosfera — Watch together':'Киносфера — смотрим вместе'
+ document.title=lang==='en'?'Maidensoul — Watch together':'Maidensoul — смотрим вместе'
  try{localStorage.setItem('kino-language',lang)}catch{}
  window.dispatchEvent(new Event('kino-language'))
 }

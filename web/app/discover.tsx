@@ -29,7 +29,7 @@ const streams = [
   "Internet Archive",
 ];
 const providerOf = (x: string[]) =>
-  x[0].startsWith("/") ? "Киносфера" : source(x[0]);
+  x[0].startsWith("/") ? "Maidensoul" : source(x[0]);
 const clock = (n: number) =>
   Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 function thumb(row: string[]) {

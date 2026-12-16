@@ -27,7 +27,7 @@ export default function DesktopPip({ children }: { children: ReactNode }) {
         }
         current = win;
         const doc = win.document;
-        doc.title = "Киносфера";
+        doc.title = "Maidensoul";
         const style = doc.createElement("style");
         style.textContent = `
  body{margin:0;background:#000;color:white;font:14px system-ui}

@@ -777,7 +777,7 @@ export default function Room() {
             <nav className="row">
               <a href="/" className="brand row">
                 <img width="39" src="/logo.svg" alt="" />
-                {tr("Киносфера")}
+                Maidensoul
               </a>
               <button
                 className="invite"
