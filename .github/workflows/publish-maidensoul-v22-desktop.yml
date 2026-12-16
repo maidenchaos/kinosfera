@@ -1,0 +1,48 @@
+name: Complete Maidensoul 22 desktop release
+on:
+  push:
+    branches:
+      - release/maidensoul-v22-desktop
+    paths:
+      - .github/workflows/publish-maidensoul-v22-desktop.yml
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'maidenchaos/kinosfera' && github.ref == 'refs/heads/release/maidensoul-v22-desktop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish verified Windows and Linux packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/maidensoul-22-desktop"
+          cd "${RUNNER_TEMP}/maidensoul-22-desktop"
+          for file in Maidensoul-22.0.0.exe Maidensoul-22.0.0.AppImage; do
+            curl --fail --silent --show-error --proto '=https' --retry 2 --max-time 30 -o "$file" "https://kinosfera.maidenchaos.workers.dev/packages/$file"
+          done
+          cat > SHA256SUMS-desktop <<'SUMS'
+          aae379aa2bf4dacde6d8ce3beb3a3c6ceeef572a608e1e429a98d4ff699d0228  Maidensoul-22.0.0.exe
+          210efcf0a91f796e61e6be499c742444dae1623ead03125590d970928959b5d2  Maidensoul-22.0.0.AppImage
+          SUMS
+          sha256sum -c SHA256SUMS-desktop
+          cat > RELEASE-NOTES.md <<'NOTES'
+          **Maidensoul 22** · Android, Windows, Linux and web
+
+          - Android 7+: install alongside Connect 21 and sign in with the same account. Add MP3 from **Profile → Settings → Music album → Add track**. The signed Android files are unchanged.
+          - Windows 10/11 x64: download the portable 22.0.0 EXE and replace your old launcher.
+          - Linux x86-64: download the 22.0.0 AppImage and make it executable. The two desktop launchers are unsigned.
+          - Both launchers use the installed browser to open the live web app. Rooms, accounts, profile banners and tracks are shared between the supported versions.
+
+          [Download page and installation instructions](https://maidenchaos.github.io/kinosfera/downloads.html) · [Previous release](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0)
+
+          **Maidensoul 22** для Android, Windows и Linux. На Android можно выбирать MP3 из файлов телефона; новые лаунчеры ПК открывают ту же веб-версию.
+          NOTES
+          gh release view v22.0.0 --repo maidenchaos/kinosfera >/dev/null
+          gh release upload v22.0.0 --repo maidenchaos/kinosfera Maidensoul-22.0.0.exe Maidensoul-22.0.0.AppImage SHA256SUMS-desktop
+          gh release edit v22.0.0 --repo maidenchaos/kinosfera --title 'Maidensoul 22' --notes-file RELEASE-NOTES.md
