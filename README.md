@@ -4,7 +4,7 @@
 
 # Maidensoul
 
-**Выпуск 21.0.0** · Windows, Linux и Android Connect 21
+**Maidensoul 22 для Android** · Лаунчеры Windows и Linux 21.0.0
 
 Смотрите фильмы и ролики вместе, даже если вы в разных городах. Хозяин комнаты управляет воспроизведением, а друзья смотрят синхронно, разговаривают и отправляют реакции. Для входа по приглашению достаточно браузера.
 
@@ -16,21 +16,26 @@
 
 | Платформа | Файл | Как запустить |
 | --- | --- | --- |
-| Android 7+ | [Connect 21 (APK)](https://maidenchaos.github.io/kinosfera/downloads/Kinosfera-Connect-21.apk) · [ZIP](https://maidenchaos.github.io/kinosfera/downloads/Kinosfera-Connect-21.zip) | Откройте скачанный APK. Connect 21 устанавливается поверх совместимой сборки с той же подписью, включая 18 и 20. |
+| Android 7+ | [Maidensoul 22 (APK)](https://maidenchaos.github.io/kinosfera/downloads/Maidensoul-22.apk) · [ZIP](https://maidenchaos.github.io/kinosfera/downloads/Maidensoul-22.zip) | Maidensoul 22 устанавливается рядом со старым Connect 21. Войдите в прежний аккаунт, чтобы открыть те же комнаты, баннер и музыку. |
 | Windows 10 и 11, x64 | [Maidensoul-21.0.0.exe](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-21.0.0.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
 | Linux, x86-64 | [Maidensoul-21.0.0.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-21.0.0.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
 | macOS, iOS и другие системы | [Веб-версия](https://kinosfera.maidenchaos.workers.dev/) | Откройте сайт в современном браузере. На iPhone в Safari его можно добавить на экран «Домой». |
 
-Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. На Android по-прежнему используется подписанный Connect 21 (21.0). На ярлыке этого APK остаётся прежнее название «Киносфера». Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
+Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. Для совместимости доступен [прежний Connect 21](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0). Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
 
-## Что нового в веб-версии 58
+## Что нового в Maidensoul
 
-- Тихие уведомления о сообщениях комнаты на ПК и в Chrome на Android. Включаются в настройках комнаты, после разрешения браузера. Текст нового сообщения можно показать отдельной настройкой. Он может быть виден на экране блокировки. В APK Connect 21 системных уведомлений чата пока нет.
+- В Android 22 можно выбрать MP3 прямо в музыкальном альбоме профиля.
+- Опубликованные баннеры и музыка аккаунта видны вошедшим пользователям на телефоне, ПК и сайте.
+
+### Из предыдущих обновлений
+
+- Тихие уведомления о сообщениях комнаты на ПК и в Chrome на Android. Включаются в настройках комнаты, после разрешения браузера. Текст нового сообщения можно показать отдельной настройкой. Он может быть виден на экране блокировки. В Android APK системных уведомлений чата пока нет.
 - Автопрокрутка ленты чата при получении и отправке сообщений, без прокрутки страницы с плеером.
 - Синхронизация паузы и более быстрое восстановление демонстрации после пропуска кадров.
 - На ПК 30 FPS по умолчанию, режим до 60 FPS доступен прямо во время показа. Фактическая частота зависит от источника, компьютера и сети.
 
-См. [историю изменений](CHANGELOG.md). **58** — версия описанного обновления сайта, а **Connect 21** — версия отдельного Android-пакета.
+См. [историю изменений](CHANGELOG.md). Сайт и Android APK обновляются отдельно.
 
 ### Linux
 
@@ -109,7 +114,7 @@ npm start
 
 ### Android
 
-В `android/` находятся манифест, ресурсы и Smali, с поддержкой демонстрации экрана через MediaProjection в APK 17. Оригинальный Java-проект не сохранился. Для своей сборки нужны JDK 17+, [Apktool 2.11.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.11.1) и Android SDK Build Tools 35.0.0. Команды рассчитаны на утилиты в PATH и существующий собственный ключ в my-release.jks.
+В `android/` находятся манифест, ресурсы и Smali Maidensoul 22 (пакет `app.maidensoul.watch`). Оригинальный Java-проект не сохранился. Для своей сборки нужны JDK 17+, [Apktool 2.11.1](https://github.com/iBotPeaches/Apktool/releases/tag/v2.11.1) и Android SDK Build Tools 35.0.0. Команды рассчитаны на утилиты в PATH и существующий собственный ключ в my-release.jks.
 
 ```sh
 apktool b android -o unsigned.apk
@@ -118,7 +123,7 @@ apksigner sign --ks my-release.jks --out my-build.apk aligned.apk
 apksigner verify --verbose my-build.apk
 ```
 
-Ключ издателя в репозитории отсутствует. Сборка с другой подписью не установится поверх официального APK. Адреса подключения заданы в `android/smali/app/kinosfera/watchalt/Main.smali`.
+Ключ издателя в репозитории отсутствует. Сборка с другой подписью не установится поверх официального APK. Адреса подключения заданы в `android/smali/app/maidensoul/watch/Main.smali`.
 
 ### Windows и Linux
 

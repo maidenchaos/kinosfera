@@ -1,11 +1,11 @@
-.class Lapp/kinosfera/watchalt/Main$1;
+.class Lapp/maidensoul/watch/Main$1;
 .super Landroid/webkit/WebViewClient;
 .source "Main.java"
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lapp/kinosfera/watchalt/Main;->onCreate(Landroid/os/Bundle;)V
+    value = Lapp/maidensoul/watch/Main;->onCreate(Landroid/os/Bundle;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -15,32 +15,32 @@
 
 
 # instance fields
-.field final synthetic this$0:Lapp/kinosfera/watchalt/Main;
+.field final synthetic this$0:Lapp/maidensoul/watch/Main;
 
 
 # direct methods
-.method constructor <init>(Lapp/kinosfera/watchalt/Main;)V
-    .locals 0
+.method constructor <init>(Lapp/maidensoul/watch/Main;)V
+    .registers 2
 
     .line 82
-    iput-object p1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iput-object p1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     invoke-direct {p0}, Landroid/webkit/WebViewClient;-><init>()V
 
     return-void
 .end method
 
-.method static synthetic access$0(Lapp/kinosfera/watchalt/Main$1;)Lapp/kinosfera/watchalt/Main;
-    .locals 0
+.method static synthetic access$0(Lapp/maidensoul/watch/Main$1;)Lapp/maidensoul/watch/Main;
+    .registers 1
 
     .line 82
-    iget-object p0, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p0, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     return-object p0
 .end method
 
 .method static synthetic lambda$0(Landroid/webkit/WebView;[Landroid/webkit/WebMessagePort;Ljava/lang/String;)V
-    .locals 1
+    .registers 4
 
     .line 112
     new-instance p2, Landroid/webkit/WebMessage;
@@ -57,7 +57,7 @@
 
     invoke-direct {p2, v0, p1}, Landroid/webkit/WebMessage;-><init>(Ljava/lang/String;[Landroid/webkit/WebMessagePort;)V
 
-    sget-object p1, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object p1, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {p1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
 
@@ -71,24 +71,24 @@
 
 # virtual methods
 .method public onPageFinished(Landroid/webkit/WebView;Ljava/lang/String;)V
-    .locals 2
+    .registers 5
 
     .line 87
-    sget-object v0, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v0, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-virtual {p2, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result v0
 
-    if-nez v0, :cond_0
+    if-nez v0, :cond_9
 
     return-void
 
     .line 88
-    :cond_0
+    :cond_9
     new-instance v0, Ljava/lang/StringBuilder;
 
-    sget-object v1, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v1, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {v1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -110,56 +110,56 @@
 
     move-result p2
 
-    if-nez p2, :cond_1
+    if-nez p2, :cond_29
 
-    iget-object p2, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p2, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
-    invoke-virtual {p2}, Lapp/kinosfera/watchalt/Main;->endRoom()V
+    invoke-virtual {p2}, Lapp/maidensoul/watch/Main;->endRoom()V
 
     .line 89
-    :cond_1
-    iget-object p2, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    :cond_29
+    iget-object p2, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
-    iget-object p2, p2, Lapp/kinosfera/watchalt/Main;->port:Landroid/webkit/WebMessagePort;
+    iget-object p2, p2, Lapp/maidensoul/watch/Main;->port:Landroid/webkit/WebMessagePort;
 
-    if-eqz p2, :cond_2
+    if-eqz p2, :cond_36
 
-    iget-object p2, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p2, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
-    iget-object p2, p2, Lapp/kinosfera/watchalt/Main;->port:Landroid/webkit/WebMessagePort;
+    iget-object p2, p2, Lapp/maidensoul/watch/Main;->port:Landroid/webkit/WebMessagePort;
 
     invoke-virtual {p2}, Landroid/webkit/WebMessagePort;->close()V
 
     .line 90
-    :cond_2
+    :cond_36
     invoke-virtual {p1}, Landroid/webkit/WebView;->createWebMessageChannel()[Landroid/webkit/WebMessagePort;
 
     move-result-object p2
 
     .line 91
-    iget-object v0, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object v0, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     const/4 v1, 0x0
 
     aget-object v1, p2, v1
 
-    iput-object v1, v0, Lapp/kinosfera/watchalt/Main;->port:Landroid/webkit/WebMessagePort;
+    iput-object v1, v0, Lapp/maidensoul/watch/Main;->port:Landroid/webkit/WebMessagePort;
 
     .line 92
-    iget-object v0, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object v0, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
-    iget-object v0, v0, Lapp/kinosfera/watchalt/Main;->port:Landroid/webkit/WebMessagePort;
+    iget-object v0, v0, Lapp/maidensoul/watch/Main;->port:Landroid/webkit/WebMessagePort;
 
-    new-instance v1, Lapp/kinosfera/watchalt/Main$1$1;
+    new-instance v1, Lapp/maidensoul/watch/Main$1$1;
 
-    invoke-direct {v1, p0}, Lapp/kinosfera/watchalt/Main$1$1;-><init>(Lapp/kinosfera/watchalt/Main$1;)V
+    invoke-direct {v1, p0}, Lapp/maidensoul/watch/Main$1$1;-><init>(Lapp/maidensoul/watch/Main$1;)V
 
     invoke-virtual {v0, v1}, Landroid/webkit/WebMessagePort;->setWebMessageCallback(Landroid/webkit/WebMessagePort$WebMessageCallback;)V
 
     .line 112
-    new-instance v0, Lapp/kinosfera/watchalt/Main$1$$ExternalSyntheticLambda0;
+    new-instance v0, Lapp/maidensoul/watch/Main$1$$ExternalSyntheticLambda0;
 
-    invoke-direct {v0, p1, p2}, Lapp/kinosfera/watchalt/Main$1$$ExternalSyntheticLambda0;-><init>(Landroid/webkit/WebView;[Landroid/webkit/WebMessagePort;)V
+    invoke-direct {v0, p1, p2}, Lapp/maidensoul/watch/Main$1$$ExternalSyntheticLambda0;-><init>(Landroid/webkit/WebView;[Landroid/webkit/WebMessagePort;)V
 
     const-string p2, "window.addEventListener(\'message\',function receive(e){if(e.data===\'kino-native\'&&e.ports.length&&(!e.source||e.source===window)){window.kinoPort=e.ports[0];window.dispatchEvent(new Event(\'kino-ready\'));window.removeEventListener(\'message\',receive)}})"
 
@@ -170,16 +170,18 @@
 .end method
 
 .method public onPageStarted(Landroid/webkit/WebView;Ljava/lang/String;Landroid/graphics/Bitmap;)V
-    .locals 0
+    .registers 4
 
-    iget-object p2, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
-    invoke-static {p2}, Lapp/kinosfera/watchalt/Projection;->cancel(Lapp/kinosfera/watchalt/Main;)V
+    iget-object p2, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
+
+    invoke-static {p2}, Lapp/maidensoul/watch/Projection;->cancel(Lapp/maidensoul/watch/Main;)V
+
     .line 85
     return-void
 .end method
 
 .method public shouldOverrideUrlLoading(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Z
-    .locals 5
+    .registers 8
 
     .line 115
     invoke-interface {p2}, Landroid/webkit/WebResourceRequest;->isForMainFrame()Z
@@ -188,12 +190,12 @@
 
     const/4 v0, 0x0
 
-    if-nez p1, :cond_0
+    if-nez p1, :cond_8
 
     return v0
 
     .line 116
-    :cond_0
+    :cond_8
     invoke-interface {p2}, Landroid/webkit/WebResourceRequest;->getUrl()Landroid/net/Uri;
 
     move-result-object p1
@@ -202,16 +204,21 @@
 
     move-result-object p1
 
-    iget-object v1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
-    invoke-static {v1,p1}, Lapp/kinosfera/watchalt/Projection;->link(Lapp/kinosfera/watchalt/Main;Ljava/lang/String;)Z
+    iget-object v1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
+
+    invoke-static {v1, p1}, Lapp/maidensoul/watch/Projection;->link(Lapp/maidensoul/watch/Main;Ljava/lang/String;)Z
+
     move-result v1
-    if-eqz v1, :normal
+
+    if-eqz v1, :cond_19
+
     return v1
-    :normal
+
     .line 117
+    :cond_19
     new-instance v1, Ljava/lang/StringBuilder;
 
-    sget-object v2, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v2, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {v2}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -235,19 +242,19 @@
 
     const/4 v2, 0x1
 
-    if-eqz v1, :cond_1
+    if-eqz v1, :cond_3b
 
-    iget-object p1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
-    invoke-virtual {p1}, Lapp/kinosfera/watchalt/Main;->mini()V
+    invoke-virtual {p1}, Lapp/maidensoul/watch/Main;->mini()V
 
     return v2
 
     .line 118
-    :cond_1
+    :cond_3b
     new-instance v1, Ljava/lang/StringBuilder;
 
-    sget-object v3, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v3, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {v3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -269,10 +276,10 @@
 
     move-result v1
 
-    if-eqz v1, :cond_2
+    if-eqz v1, :cond_7e
 
-    :try_start_0
-    iget-object p1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    :try_start_56
+    iget-object p1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     new-instance p2, Landroid/content/Intent;
 
@@ -284,9 +291,9 @@
 
     invoke-direct {v1, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    iget-object v3, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object v3, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
-    invoke-virtual {v3}, Lapp/kinosfera/watchalt/Main;->getPackageName()Ljava/lang/String;
+    invoke-virtual {v3}, Lapp/maidensoul/watch/Main;->getPackageName()Ljava/lang/String;
 
     move-result-object v3
 
@@ -304,20 +311,20 @@
 
     invoke-direct {p2, v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
 
-    invoke-virtual {p1, p2}, Lapp/kinosfera/watchalt/Main;->startActivity(Landroid/content/Intent;)V
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+    invoke-virtual {p1, p2}, Lapp/maidensoul/watch/Main;->startActivity(Landroid/content/Intent;)V
+    :try_end_7b
+    .catch Ljava/lang/Exception; {:try_start_56 .. :try_end_7b} :catch_7c
 
-    goto :goto_0
+    goto :goto_7d
 
-    :catch_0
+    :catch_7c
     move-exception p1
 
-    :goto_0
+    :goto_7d
     return v2
 
     .line 119
-    :cond_2
+    :cond_7e
     invoke-interface {p2}, Landroid/webkit/WebResourceRequest;->getUrl()Landroid/net/Uri;
 
     move-result-object p2
@@ -331,7 +338,7 @@
     .line 120
     new-instance v1, Ljava/lang/StringBuilder;
 
-    sget-object v3, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v3, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {v3}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -355,9 +362,9 @@
 
     const-string v3, ""
 
-    if-eqz v1, :cond_4
+    if-eqz v1, :cond_c1
 
-    iget-object p1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -365,11 +372,11 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    if-nez p2, :cond_3
+    if-nez p2, :cond_b1
 
     move-object p2, v3
 
-    :cond_3
+    :cond_b1
     invoke-static {p2}, Landroid/net/Uri;->encode(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p2
@@ -382,15 +389,15 @@
 
     move-result-object p2
 
-    invoke-virtual {p1, p2}, Lapp/kinosfera/watchalt/Main;->browse(Ljava/lang/String;)V
+    invoke-virtual {p1, p2}, Lapp/maidensoul/watch/Main;->browse(Ljava/lang/String;)V
 
     return v2
 
     .line 121
-    :cond_4
+    :cond_c1
     new-instance v1, Ljava/lang/StringBuilder;
 
-    sget-object v4, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v4, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {v4}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -412,9 +419,9 @@
 
     move-result v1
 
-    if-eqz v1, :cond_6
+    if-eqz v1, :cond_f8
 
-    iget-object p1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -422,11 +429,11 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    if-nez p2, :cond_5
+    if-nez p2, :cond_e8
 
     move-object p2, v3
 
-    :cond_5
+    :cond_e8
     invoke-static {p2}, Landroid/net/Uri;->encode(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p2
@@ -439,15 +446,15 @@
 
     move-result-object p2
 
-    invoke-virtual {p1, p2}, Lapp/kinosfera/watchalt/Main;->browse(Ljava/lang/String;)V
+    invoke-virtual {p1, p2}, Lapp/maidensoul/watch/Main;->browse(Ljava/lang/String;)V
 
     return v2
 
     .line 122
-    :cond_6
+    :cond_f8
     new-instance v1, Ljava/lang/StringBuilder;
 
-    sget-object v4, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v4, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {v4}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -469,9 +476,9 @@
 
     move-result v1
 
-    if-eqz v1, :cond_8
+    if-eqz v1, :cond_12f
 
-    iget-object p1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     new-instance v0, Ljava/lang/StringBuilder;
 
@@ -479,11 +486,11 @@
 
     invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
-    if-nez p2, :cond_7
+    if-nez p2, :cond_11f
 
     move-object p2, v3
 
-    :cond_7
+    :cond_11f
     invoke-static {p2}, Landroid/net/Uri;->encode(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p2
@@ -496,15 +503,15 @@
 
     move-result-object p2
 
-    invoke-virtual {p1, p2}, Lapp/kinosfera/watchalt/Main;->browse(Ljava/lang/String;)V
+    invoke-virtual {p1, p2}, Lapp/maidensoul/watch/Main;->browse(Ljava/lang/String;)V
 
     return v2
 
     .line 123
-    :cond_8
+    :cond_12f
     new-instance p2, Ljava/lang/StringBuilder;
 
-    sget-object v1, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v1, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {v1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -526,21 +533,21 @@
 
     move-result p2
 
-    if-eqz p2, :cond_9
+    if-eqz p2, :cond_152
 
-    iget-object p1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     const-string p2, "https://vkvideo.ru/"
 
-    invoke-virtual {p1, p2}, Lapp/kinosfera/watchalt/Main;->browse(Ljava/lang/String;)V
+    invoke-virtual {p1, p2}, Lapp/maidensoul/watch/Main;->browse(Ljava/lang/String;)V
 
     return v2
 
     .line 124
-    :cond_9
+    :cond_152
     new-instance p2, Ljava/lang/StringBuilder;
 
-    sget-object v1, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    sget-object v1, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-static {v1}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
 
@@ -562,41 +569,41 @@
 
     move-result p2
 
-    if-eqz p2, :cond_a
+    if-eqz p2, :cond_175
 
-    iget-object p1, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p1, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     const-string p2, "https://m.youtube.com/"
 
-    invoke-virtual {p1, p2}, Lapp/kinosfera/watchalt/Main;->browse(Ljava/lang/String;)V
+    invoke-virtual {p1, p2}, Lapp/maidensoul/watch/Main;->browse(Ljava/lang/String;)V
 
     return v2
 
     .line 125
-    :cond_a
-    iget-object p2, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    :cond_175
+    iget-object p2, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
-    invoke-virtual {p2, p1}, Lapp/kinosfera/watchalt/Main;->service(Ljava/lang/String;)Z
+    invoke-virtual {p2, p1}, Lapp/maidensoul/watch/Main;->service(Ljava/lang/String;)Z
 
     move-result p2
 
-    if-eqz p2, :cond_b
+    if-eqz p2, :cond_183
 
-    iget-object p2, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p2, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
-    invoke-virtual {p2, p1}, Lapp/kinosfera/watchalt/Main;->browse(Ljava/lang/String;)V
+    invoke-virtual {p2, p1}, Lapp/maidensoul/watch/Main;->browse(Ljava/lang/String;)V
 
     return v2
 
     .line 126
-    :cond_b
-    sget-object p2, Lapp/kinosfera/watchalt/Main;->site:Ljava/lang/String;
+    :cond_183
+    sget-object p2, Lapp/maidensoul/watch/Main;->site:Ljava/lang/String;
 
     invoke-virtual {p1, p2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result p2
 
-    if-nez p2, :cond_e
+    if-nez p2, :cond_1af
 
     const-string p2, "https://www.youtube.com/embed/"
 
@@ -604,22 +611,22 @@
 
     move-result p2
 
-    if-eqz p2, :cond_c
+    if-eqz p2, :cond_194
 
-    goto :goto_2
+    goto :goto_1af
 
     .line 127
-    :cond_c
+    :cond_194
     const-string p2, "https://"
 
     invoke-virtual {p1, p2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
 
     move-result p2
 
-    if-eqz p2, :cond_d
+    if-eqz p2, :cond_1ae
 
-    :try_start_1
-    iget-object p2, p0, Lapp/kinosfera/watchalt/Main$1;->this$0:Lapp/kinosfera/watchalt/Main;
+    :try_start_19c
+    iget-object p2, p0, Lapp/maidensoul/watch/Main$1;->this$0:Lapp/maidensoul/watch/Main;
 
     new-instance v0, Landroid/content/Intent;
 
@@ -631,22 +638,22 @@
 
     invoke-direct {v0, v1, p1}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
 
-    invoke-virtual {p2, v0}, Lapp/kinosfera/watchalt/Main;->startActivity(Landroid/content/Intent;)V
-    :try_end_1
-    .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
+    invoke-virtual {p2, v0}, Lapp/maidensoul/watch/Main;->startActivity(Landroid/content/Intent;)V
+    :try_end_1ac
+    .catch Ljava/lang/Exception; {:try_start_19c .. :try_end_1ac} :catch_1ad
 
-    goto :goto_1
+    goto :goto_1ae
 
-    :catch_1
+    :catch_1ad
     move-exception p1
 
     .line 128
-    :cond_d
-    :goto_1
+    :cond_1ae
+    :goto_1ae
     return v2
 
     .line 126
-    :cond_e
-    :goto_2
+    :cond_1af
+    :goto_1af
     return v0
 .end method

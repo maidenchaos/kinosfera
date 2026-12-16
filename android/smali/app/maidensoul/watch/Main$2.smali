@@ -1,11 +1,11 @@
-.class Lapp/kinosfera/watchalt/Main$2;
+.class Lapp/maidensoul/watch/Main$2;
 .super Landroid/webkit/WebViewClient;
 .source "Main.java"
 
 
 # annotations
 .annotation system Ldalvik/annotation/EnclosingMethod;
-    value = Lapp/kinosfera/watchalt/Main;->browse(Ljava/lang/String;)V
+    value = Lapp/maidensoul/watch/Main;->browse(Ljava/lang/String;)V
 .end annotation
 
 .annotation system Ldalvik/annotation/InnerClass;
@@ -15,19 +15,19 @@
 
 
 # instance fields
-.field final synthetic this$0:Lapp/kinosfera/watchalt/Main;
+.field final synthetic this$0:Lapp/maidensoul/watch/Main;
 
 .field private final synthetic val$youtube:Z
 
 
 # direct methods
-.method constructor <init>(Lapp/kinosfera/watchalt/Main;Z)V
-    .locals 0
+.method constructor <init>(Lapp/maidensoul/watch/Main;Z)V
+    .registers 3
 
     .line 179
-    iput-object p1, p0, Lapp/kinosfera/watchalt/Main$2;->this$0:Lapp/kinosfera/watchalt/Main;
+    iput-object p1, p0, Lapp/maidensoul/watch/Main$2;->this$0:Lapp/maidensoul/watch/Main;
 
-    iput-boolean p2, p0, Lapp/kinosfera/watchalt/Main$2;->val$youtube:Z
+    iput-boolean p2, p0, Lapp/maidensoul/watch/Main$2;->val$youtube:Z
 
     invoke-direct {p0}, Landroid/webkit/WebViewClient;-><init>()V
 
@@ -37,34 +37,34 @@
 
 # virtual methods
 .method public doUpdateVisitedHistory(Landroid/webkit/WebView;Ljava/lang/String;Z)V
-    .locals 0
+    .registers 4
 
     .line 191
-    invoke-virtual {p0, p1, p2}, Lapp/kinosfera/watchalt/Main$2;->pick(Landroid/webkit/WebView;Ljava/lang/String;)Z
+    invoke-virtual {p0, p1, p2}, Lapp/maidensoul/watch/Main$2;->pick(Landroid/webkit/WebView;Ljava/lang/String;)Z
 
     return-void
 .end method
 
 .method synthetic lambda$0$app-kinosfera-watchalt-Main$2(Landroid/webkit/WebView;Ljava/lang/String;)V
-    .locals 1
+    .registers 4
 
     .line 188
-    iget-object v0, p0, Lapp/kinosfera/watchalt/Main$2;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object v0, p0, Lapp/maidensoul/watch/Main$2;->this$0:Lapp/maidensoul/watch/Main;
 
-    iget-object v0, v0, Lapp/kinosfera/watchalt/Main;->popup:Landroid/webkit/WebView;
+    iget-object v0, v0, Lapp/maidensoul/watch/Main;->popup:Landroid/webkit/WebView;
 
-    if-ne p1, v0, :cond_0
+    if-ne p1, v0, :cond_b
 
-    iget-object p1, p0, Lapp/kinosfera/watchalt/Main$2;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object p1, p0, Lapp/maidensoul/watch/Main$2;->this$0:Lapp/maidensoul/watch/Main;
 
-    invoke-virtual {p1, p2}, Lapp/kinosfera/watchalt/Main;->sendVideo(Ljava/lang/String;)V
+    invoke-virtual {p1, p2}, Lapp/maidensoul/watch/Main;->sendVideo(Ljava/lang/String;)V
 
-    :cond_0
+    :cond_b
     return-void
 .end method
 
 .method pick(Landroid/webkit/WebView;Ljava/lang/String;)Z
-    .locals 2
+    .registers 5
 
     .line 181
     const-string v0, "https://www.google.com/url?"
@@ -73,7 +73,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_1
+    if-eqz v0, :cond_21
 
     .line 182
     invoke-static {p2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
@@ -87,7 +87,7 @@
     move-result-object v0
 
     .line 183
-    if-nez v0, :cond_0
+    if-nez v0, :cond_1e
 
     invoke-static {p2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
 
@@ -100,39 +100,39 @@
     move-result-object v0
 
     .line 184
-    :cond_0
-    if-eqz v0, :cond_1
+    :cond_1e
+    if-eqz v0, :cond_21
 
     move-object p2, v0
 
     .line 186
-    :cond_1
-    iget-object v0, p0, Lapp/kinosfera/watchalt/Main$2;->this$0:Lapp/kinosfera/watchalt/Main;
+    :cond_21
+    iget-object v0, p0, Lapp/maidensoul/watch/Main$2;->this$0:Lapp/maidensoul/watch/Main;
 
-    invoke-virtual {v0, p2}, Lapp/kinosfera/watchalt/Main;->video(Ljava/lang/String;)Ljava/lang/String;
+    invoke-virtual {v0, p2}, Lapp/maidensoul/watch/Main;->video(Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object p2
 
     .line 187
-    iget-boolean v0, p0, Lapp/kinosfera/watchalt/Main$2;->val$youtube:Z
+    iget-boolean v0, p0, Lapp/maidensoul/watch/Main$2;->val$youtube:Z
 
-    if-eqz v0, :cond_3
+    if-eqz v0, :cond_3e
 
-    if-eqz p2, :cond_3
+    if-eqz p2, :cond_3e
 
-    iget-object v0, p0, Lapp/kinosfera/watchalt/Main$2;->this$0:Lapp/kinosfera/watchalt/Main;
+    iget-object v0, p0, Lapp/maidensoul/watch/Main$2;->this$0:Lapp/maidensoul/watch/Main;
 
-    iget-object v0, v0, Lapp/kinosfera/watchalt/Main;->popup:Landroid/webkit/WebView;
+    iget-object v0, v0, Lapp/maidensoul/watch/Main;->popup:Landroid/webkit/WebView;
 
-    if-eq p1, v0, :cond_2
+    if-eq p1, v0, :cond_34
 
-    goto :goto_0
+    goto :goto_3e
 
     .line 188
-    :cond_2
-    new-instance v0, Lapp/kinosfera/watchalt/Main$2$$ExternalSyntheticLambda0;
+    :cond_34
+    new-instance v0, Lapp/maidensoul/watch/Main$2$$ExternalSyntheticLambda0;
 
-    invoke-direct {v0, p0, p1, p2}, Lapp/kinosfera/watchalt/Main$2$$ExternalSyntheticLambda0;-><init>(Lapp/kinosfera/watchalt/Main$2;Landroid/webkit/WebView;Ljava/lang/String;)V
+    invoke-direct {v0, p0, p1, p2}, Lapp/maidensoul/watch/Main$2$$ExternalSyntheticLambda0;-><init>(Lapp/maidensoul/watch/Main$2;Landroid/webkit/WebView;Ljava/lang/String;)V
 
     invoke-virtual {p1, v0}, Landroid/webkit/WebView;->post(Ljava/lang/Runnable;)Z
 
@@ -141,15 +141,15 @@
     return p1
 
     .line 187
-    :cond_3
-    :goto_0
+    :cond_3e
+    :goto_3e
     const/4 p1, 0x0
 
     return p1
 .end method
 
 .method public shouldOverrideUrlLoading(Landroid/webkit/WebView;Landroid/webkit/WebResourceRequest;)Z
-    .locals 2
+    .registers 5
 
     .line 190
     invoke-interface {p2}, Landroid/webkit/WebResourceRequest;->getUrl()Landroid/net/Uri;
@@ -166,26 +166,26 @@
 
     move-result v1
 
-    if-eqz v1, :cond_1
+    if-eqz v1, :cond_1e
 
     invoke-interface {p2}, Landroid/webkit/WebResourceRequest;->isForMainFrame()Z
 
     move-result p2
 
-    if-eqz p2, :cond_0
+    if-eqz p2, :cond_1c
 
-    invoke-virtual {p0, p1, v0}, Lapp/kinosfera/watchalt/Main$2;->pick(Landroid/webkit/WebView;Ljava/lang/String;)Z
+    invoke-virtual {p0, p1, v0}, Lapp/maidensoul/watch/Main$2;->pick(Landroid/webkit/WebView;Ljava/lang/String;)Z
 
     move-result p1
 
-    if-nez p1, :cond_1
+    if-nez p1, :cond_1e
 
-    :cond_0
+    :cond_1c
     const/4 p1, 0x0
 
     return p1
 
-    :cond_1
+    :cond_1e
     const/4 p1, 0x1
 
     return p1
