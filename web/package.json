@@ -1,5 +1,6 @@
 {
   "name":"kinosfera",
+  "version":"21.0.0",
   "type":"module",
   "private":true,
   "engines":{"node":">=24"},

@@ -4,6 +4,8 @@
 
 # Maidensoul
 
+**Выпуск 21.0.0** · Windows, Linux и Android Connect 21
+
 Смотрите фильмы и ролики вместе, даже если вы в разных городах. Хозяин комнаты управляет воспроизведением, а друзья смотрят синхронно, разговаривают и отправляют реакции. Для входа по приглашению достаточно браузера.
 
 [**Открыть веб-версию**](https://kinosfera.maidenchaos.workers.dev/) · [**Скачать для Android, Windows и Linux**](https://maidenchaos.github.io/kinosfera/downloads.html) · [Конфиденциальность](https://maidenchaos.github.io/kinosfera/privacy.html) ([EN](https://maidenchaos.github.io/kinosfera/privacy-en.html)) · [Разработка](#разработка)
@@ -15,11 +17,11 @@
 | Платформа | Файл | Как запустить |
 | --- | --- | --- |
 | Android 7+ | [Connect 21 (APK)](https://maidenchaos.github.io/kinosfera/downloads/Kinosfera-Connect-21.apk) · [ZIP](https://maidenchaos.github.io/kinosfera/downloads/Kinosfera-Connect-21.zip) | Откройте скачанный APK. Connect 21 устанавливается поверх совместимой сборки с той же подписью, включая 18 и 20. |
-| Windows 10 и 11, x64 | [Maidensoul.exe](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
-| Linux, x86-64 | [Maidensoul.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
+| Windows 10 и 11, x64 | [Maidensoul-21.0.0.exe](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-21.0.0.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
+| Linux, x86-64 | [Maidensoul-21.0.0.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-21.0.0.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
 | macOS, iOS и другие системы | [Веб-версия](https://kinosfera.maidenchaos.workers.dev/) | Откройте сайт в современном браузере. На iPhone в Safari его можно добавить на экран «Домой». |
 
-Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. APK Connect 21 и прежние лаунчеры могут отображаться под старым названием. Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
+Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. На Android по-прежнему используется подписанный Connect 21 (21.0). На ярлыке этого APK остаётся прежнее название «Киносфера». Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
 
 ## Что нового в веб-версии 58
 
@@ -35,11 +37,11 @@
 В каталоге загрузки выполните
 
 ```sh
-chmod +x Maidensoul.AppImage
-./Maidensoul.AppImage
+chmod +x Maidensoul-21.0.0.AppImage
+./Maidensoul-21.0.0.AppImage
 ```
 
-Если FUSE недоступен, используйте `./Maidensoul.AppImage --appimage-extract-and-run`.
+Если FUSE недоступен, используйте `./Maidensoul-21.0.0.AppImage --appimage-extract-and-run`.
 
 ## Что нового в архивной версии 18
 
@@ -103,7 +105,7 @@ npm start
 | PUBLIC_ORIGIN | Внешний HTTPS-адрес без завершающего слеша. Обязателен вместе с DATA_DIR при NODE_ENV=production |
 | GOOGLE_CLIENT_ID | Необязательный публичный идентификатор Google OAuth для своего адреса |
 
-Это переносимая редакция приложения с адаптером Node.js и SQLite. Рабочий сайт использует другую среду исполнения. Файлы чужих фильмов, постеры, полные индексы каталогов и коллекция GIF в сборку не входят. Вместо них есть ссылки на источники, сокращённые примеры, обложка и анимированные реакции. Для собственной установки укажите свой HTTPS-адрес в приложениях. Установка своего сервера создаёт отдельные комнаты и аккаунты.
+Это переносимая редакция приложения с адаптером Node.js и SQLite. Номер пакета 21.0.0 относится к этому выпуску исходников. Рабочий сайт обновляется отдельно, использует другую среду исполнения и может отличаться по возможностям. Файлы чужих фильмов, постеры, полные индексы каталогов и коллекция GIF в сборку не входят. Вместо них есть ссылки на источники, сокращённые примеры, обложка и анимированные реакции. Для собственной установки укажите свой HTTPS-адрес в приложениях. Установка своего сервера создаёт отдельные комнаты и аккаунты.
 
 ### Android
 
@@ -127,7 +129,7 @@ apksigner verify --verbose my-build.apk
 ./desktop/build-linux.sh
 ```
 
-Результат появится в `desktop/`. Для смены адреса отредактируйте `windows.c` и `AppRun`.
+Локальные сборки `Maidensoul.exe` и `Maidensoul.AppImage` появятся в `desktop/`. На странице загрузок их имена включают номер выпуска. Для смены адреса отредактируйте `windows.c` и `AppRun`.
 
 ## Лицензия
 

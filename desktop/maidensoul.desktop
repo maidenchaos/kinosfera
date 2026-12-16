@@ -7,3 +7,4 @@ Exec=AppRun
 Icon=maidensoul
 Categories=AudioVideo;Video;
 Terminal=false
+X-AppImage-Version=21.0.0
