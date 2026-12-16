@@ -1,0 +1,54 @@
+name: Publish Maidensoul 21
+on:
+  push:
+    branches:
+      - release/maidensoul-v21
+    paths:
+      - .github/workflows/publish-maidensoul-v21.yml
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'maidenchaos/kinosfera' && github.ref == 'refs/heads/release/maidensoul-v21'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch and verify the four public packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/maidensoul-21"
+          cd "${RUNNER_TEMP}/maidensoul-21"
+          for name in Maidensoul-21.0.0.exe Maidensoul-21.0.0.AppImage Kinosfera-Connect-21.apk Kinosfera-Connect-21.zip; do
+            curl --fail --silent --show-error --proto '=https' --max-time 30 --retry 2 -o "$name" "https://kinosfera.maidenchaos.workers.dev/packages/$name"
+          done
+          cat > SHA256SUMS <<'SUMS'
+          dbdd552b213541cdc80914fe5da13e9f930f61966cf4e3c1b1dce39ce93aedb0  Kinosfera-Connect-21.apk
+          9bd6681ad0cc0bdc059670bb035f42ca899a7eec599c6f16e2315d7d991d7628  Kinosfera-Connect-21.zip
+          d0c0d3c9f95d797feab25f972ec1e72c09268e64fa8134db869fd291da7c5109  Maidensoul-21.0.0.exe
+          912a37b2913bdaf0ad226e8e0ec90cc0924b876fcd6fa4515e7aa758cf2a1eb2  Maidensoul-21.0.0.AppImage
+          SUMS
+          sha256sum -c SHA256SUMS
+      - name: Publish the release from the verified source revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}/maidensoul-21"
+          if gh release view v21.0.0 --repo maidenchaos/kinosfera >/dev/null 2>&1; then
+            echo "v21.0.0 already exists; refusing to replace it."
+            exit 1
+          fi
+          cat > RELEASE-NOTES.md <<'NOTES'
+          Maidensoul 21 for Windows, Linux and Android.
+
+          - Windows x64 and Linux x86-64: version 21.0.0 launchers open the current browser app. These launchers are unsigned.
+          - Android: original signed Connect 21 (21.0). The native launcher label still says «Киносфера»; the web interface is Maidensoul.
+          - Existing links, accounts and older downloads stay available.
+
+          [Download page](https://kinosfera.maidenchaos.workers.dev/downloads)
+          NOTES
+          gh release create v21.0.0 --repo maidenchaos/kinosfera --target 48c55c422a2f19fc15ad3cefe747ab528a7e8bd4 --title 'Maidensoul 21' --latest --notes-file RELEASE-NOTES.md Maidensoul-21.0.0.exe Maidensoul-21.0.0.AppImage Kinosfera-Connect-21.apk Kinosfera-Connect-21.zip SHA256SUMS
