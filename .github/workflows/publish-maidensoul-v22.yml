@@ -25,7 +25,7 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/maidensoul-22"
           cd "${RUNNER_TEMP}/maidensoul-22"
           for file in Maidensoul-22.apk Maidensoul-22.zip; do
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/maidenchaos/kinosfera/contents/downloads/$file?ref=$SOURCE" > "$file"
+            curl --fail --silent --show-error --proto '=https' --retry 2 --max-time 30 -o "$file" "https://kinosfera.maidenchaos.workers.dev/packages/$file"
           done
           cat > SHA256SUMS <<'SUMS'
           d4c33fcfee152ba9a77b0a78cd89c507cdff632baa8f112a4031b3bc93f38fd0  Maidensoul-22.apk
