@@ -1,0 +1,50 @@
+name: Publish Maidensoul Android 22
+on:
+  push:
+    branches:
+      - release/maidensoul-v22
+    paths:
+      - .github/workflows/publish-maidensoul-v22.yml
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'maidenchaos/kinosfera' && github.ref == 'refs/heads/release/maidensoul-v22'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Fetch and verify the Android release files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: 2cdcb213baafb1ce3554a4a1b8aae014cc2693f5
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/maidensoul-22"
+          cd "${RUNNER_TEMP}/maidensoul-22"
+          for file in Maidensoul-22.apk Maidensoul-22.zip; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/maidenchaos/kinosfera/contents/downloads/$file?ref=$SOURCE" > "$file"
+          done
+          cat > SHA256SUMS <<'SUMS'
+          d4c33fcfee152ba9a77b0a78cd89c507cdff632baa8f112a4031b3bc93f38fd0  Maidensoul-22.apk
+          e24e40dc09ee689280a781fca108ffa5f4f498944c6c5c9294d522773e2bc26b  Maidensoul-22.zip
+          SUMS
+          sha256sum -c SHA256SUMS
+          apksigner="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          if [[ -x "$apksigner" ]]; then "$apksigner" verify --verbose Maidensoul-22.apk; fi
+          if gh release view v22.0.0 --repo maidenchaos/kinosfera >/dev/null 2>&1; then
+            echo "v22.0.0 already exists; refusing to replace it."
+            exit 1
+          fi
+          cat > RELEASE-NOTES.md <<'NOTES'
+          **Maidensoul 22 for Android (Android 7+)**
+
+          - Install it alongside Connect 21. It does not replace the old app. Sign in with the same account to use the same rooms, profile banner and music.
+          - Open **Profile → Settings → Music album → Add track** to choose an MP3 from your phone.
+          - Windows and Linux remain on launcher 21.0.0: [download page](https://maidenchaos.github.io/kinosfera/downloads.html). [Connect 21 remains available](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0).
+
+          **Maidensoul 22 для Android** устанавливается рядом с Connect 21. MP3 выбирается прямо из файлов телефона.
+          NOTES
+          gh release create v22.0.0 --repo maidenchaos/kinosfera --target "$SOURCE" --title 'Maidensoul 22 · Android' --latest --notes-file RELEASE-NOTES.md Maidensoul-22.apk Maidensoul-22.zip SHA256SUMS
