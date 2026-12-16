@@ -6,7 +6,7 @@
 
 Смотрите фильмы и ролики вместе, даже если вы в разных городах. Хозяин комнаты управляет воспроизведением, а друзья смотрят синхронно, разговаривают и отправляют реакции. Для входа по приглашению достаточно браузера.
 
-[**Открыть в браузере**](https://kino-access-production.up.railway.app/start) · [Конфиденциальность](https://maidenchaos.github.io/kinosfera/privacy.html) · [Все загрузки](https://github.com/maidenchaos/kinosfera/releases/latest) · [Инструкция для разработчиков](#разработка)
+[**Открыть веб-версию**](https://kinosfera.maidenchaos.workers.dev/) · [**Скачать для Android, Windows и Linux**](https://maidenchaos.github.io/kinosfera/downloads.html) · [Конфиденциальность](https://maidenchaos.github.io/kinosfera/privacy.html) · [Разработка](#разработка)
 
 </div>
 
@@ -14,14 +14,21 @@
 
 | Платформа | Файл | Как запустить |
 | --- | --- | --- |
-| Android 7 и новее | [Kinosfera-Connect-18.apk](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera-Connect-18.apk) | Скачайте и откройте APK на телефоне. Устанавливается поверх Connect 13–17. С более ранними сборками приложение устанавливается отдельно. |
-| Windows 10 и 11, x64 | [Kinosfera.exe](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) | Переносимый запуск без установки. Можно закрепить ярлык на рабочем столе. |
-| Linux, x86-64 | [Kinosfera.AppImage](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage) | Разрешите запуск файла по инструкции ниже. |
-| macOS, iOS и другие системы | [Веб-версия](https://kino-access-production.up.railway.app/) | Откройте ссылку в актуальном браузере. На iPhone в Safari выберите «Поделиться» → «На экран Домой». |
+| Android 7+ | [Connect 21 (APK)](https://maidenchaos.github.io/kinosfera/downloads/Kinosfera-Connect-21.apk) · [ZIP](https://maidenchaos.github.io/kinosfera/downloads/Kinosfera-Connect-21.zip) | Откройте скачанный APK. Connect 21 устанавливается поверх совместимой сборки с той же подписью, включая 18 и 20. |
+| Windows 10 и 11, x64 | [Kinosfera.exe](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
+| Linux, x86-64 | [Kinosfera.AppImage](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
+| macOS, iOS и другие системы | [Веб-версия](https://kinosfera.maidenchaos.workers.dev/) | Откройте сайт в современном браузере. На iPhone в Safari его можно добавить на экран «Домой». |
 
-Все версии требуют подключения к сети. Windows и Linux запускают сайт в отдельном окне установленного Edge, Chrome, Chromium или Brave, если поддерживается. Иначе откроется браузер по умолчанию. На Android используется системный WebView. Для голосового чата разрешите доступ к микрофону. Доступность видео зависит от источника и региона.
+Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве.
 
-Windows и Linux поставляются без цифровой подписи издателя. Сверяйте файлы с [SHA256SUMS](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/SHA256SUMS).
+## Что нового в веб-версии 58
+
+- Тихие уведомления о сообщениях комнаты на ПК и в Chrome на Android. Включаются в настройках комнаты, после разрешения браузера. Текст нового сообщения можно показать отдельной настройкой. Он может быть виден на экране блокировки. В APK Connect 21 системных уведомлений чата пока нет.
+- Автопрокрутка ленты чата при получении и отправке сообщений, без прокрутки страницы с плеером.
+- Синхронизация паузы и более быстрое восстановление демонстрации после пропуска кадров.
+- На ПК 30 FPS по умолчанию, режим до 60 FPS доступен прямо во время показа. Фактическая частота зависит от источника, компьютера и сети.
+
+См. [историю изменений](CHANGELOG.md). **58** — версия сайта, а **Connect 21** — версия отдельного Android-пакета.
 
 ### Linux
 
@@ -34,7 +41,7 @@ chmod +x Kinosfera.AppImage
 
 Если FUSE недоступен, используйте `./Kinosfera.AppImage --appimage-extract-and-run`.
 
-## Что нового в версии 18
+## Что нового в архивной версии 18
 
 - Чат получает новые сообщения отдельными запросами. Ответ об отправке обрабатывается даже при одновременном обновлении комнаты. Гости по-прежнему видят только новые сообщения.
 - В резервном голосовом чате пакеты звука формируются каждые 40 мс. Плеер отбрасывает запоздавшие пакеты и ограничивает очередь воспроизведения. Фактическая задержка зависит от сети и устройства.
