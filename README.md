@@ -4,7 +4,7 @@
 
 # Maidensoul
 
-**Maidensoul 22 для Android** · Лаунчеры Windows и Linux 21.0.0
+**Maidensoul 22** · Android, Windows, Linux и веб-версия
 
 Смотрите фильмы и ролики вместе, даже если вы в разных городах. Хозяин комнаты управляет воспроизведением, а друзья смотрят синхронно, разговаривают и отправляют реакции. Для входа по приглашению достаточно браузера.
 
@@ -17,13 +17,13 @@
 | Платформа | Файл | Как запустить |
 | --- | --- | --- |
 | Android 7+ | [Maidensoul 22 (APK)](https://maidenchaos.github.io/kinosfera/downloads/Maidensoul-22.apk) · [ZIP](https://maidenchaos.github.io/kinosfera/downloads/Maidensoul-22.zip) | Maidensoul 22 устанавливается рядом со старым Connect 21. Войдите в прежний аккаунт, чтобы открыть те же комнаты, баннер и музыку. |
-| Windows 10 и 11, x64 | [Maidensoul-21.0.0.exe](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-21.0.0.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
-| Linux, x86-64 | [Maidensoul-21.0.0.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-21.0.0.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
+| Windows 10 и 11, x64 | [Maidensoul-22.0.0.exe](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-22.0.0.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
+| Linux, x86-64 | [Maidensoul-22.0.0.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-22.0.0.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
 | macOS, iOS и другие системы | [Веб-версия](https://kinosfera.maidenchaos.workers.dev/) | Откройте сайт в современном браузере. На iPhone в Safari его можно добавить на экран «Домой». |
 
-Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. Для совместимости доступен [прежний Connect 21](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0). Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
+Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. Для совместимости доступны [прежние лаунчеры ПК и Android Connect 21](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0). Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
 
-## Что нового в Maidensoul
+## Что нового в Maidensoul 22
 
 - В Android 22 можно выбрать MP3 прямо в музыкальном альбоме профиля.
 - Опубликованные баннеры и музыка аккаунта видны вошедшим пользователям на телефоне, ПК и сайте.
@@ -42,11 +42,11 @@
 В каталоге загрузки выполните
 
 ```sh
-chmod +x Maidensoul-21.0.0.AppImage
-./Maidensoul-21.0.0.AppImage
+chmod +x Maidensoul-22.0.0.AppImage
+./Maidensoul-22.0.0.AppImage
 ```
 
-Если FUSE недоступен, используйте `./Maidensoul-21.0.0.AppImage --appimage-extract-and-run`.
+Если FUSE недоступен, используйте `./Maidensoul-22.0.0.AppImage --appimage-extract-and-run`.
 
 ## Что нового в архивной версии 18
 
@@ -110,7 +110,7 @@ npm start
 | PUBLIC_ORIGIN | Внешний HTTPS-адрес без завершающего слеша. Обязателен вместе с DATA_DIR при NODE_ENV=production |
 | GOOGLE_CLIENT_ID | Необязательный публичный идентификатор Google OAuth для своего адреса |
 
-Это переносимая редакция приложения с адаптером Node.js и SQLite. Номер пакета 21.0.0 относится к этому выпуску исходников. Рабочий сайт обновляется отдельно, использует другую среду исполнения и может отличаться по возможностям. Файлы чужих фильмов, постеры, полные индексы каталогов и коллекция GIF в сборку не входят. Вместо них есть ссылки на источники, сокращённые примеры, обложка и анимированные реакции. Для собственной установки укажите свой HTTPS-адрес в приложениях. Установка своего сервера создаёт отдельные комнаты и аккаунты.
+Это переносимая редакция приложения с адаптером Node.js и SQLite. Номер пакета веб-сервера в этой переносимой редакции обновляется отдельно от публичного выпуска. Рабочий сайт обновляется отдельно, использует другую среду исполнения и может отличаться по возможностям. Файлы чужих фильмов, постеры, полные индексы каталогов и коллекция GIF в сборку не входят. Вместо них есть ссылки на источники, сокращённые примеры, обложка и анимированные реакции. Для собственной установки укажите свой HTTPS-адрес в приложениях. Установка своего сервера создаёт отдельные комнаты и аккаунты.
 
 ### Android
 
