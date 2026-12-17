@@ -24,10 +24,10 @@ jobs:
             exit 0
           fi
           work="$(mktemp -d)"
-          cd "$work"
-          for name in Maidensoul-23.0.0.exe Maidensoul-23.0.0.AppImage SHA256SUMS-desktop-23; do
-            gh api "repos/$GITHUB_REPOSITORY/contents/downloads/$name?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > "$name"
-          done
+          git -C "$work" init --quiet
+          git -C "$work" fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git -C "$work" checkout --quiet --detach FETCH_HEAD
+          cd "$work/downloads"
           sha256sum --strict --check SHA256SUMS-desktop-23
           gh release create v23.0.0 Maidensoul-23.0.0.exe Maidensoul-23.0.0.AppImage SHA256SUMS-desktop-23 \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Maidensoul Desktop 23" \
