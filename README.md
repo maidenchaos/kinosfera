@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="desktop/kinosfera.png" width="82" alt="">
+<img src="desktop/maidensoul.png" width="82" alt="">
 
 # Maidensoul
 
-**Maidensoul Web 87** · установочные пакеты **22** для Android, Windows и Linux
+**Maidensoul Web 97** · **Desktop 23** (Windows и Linux) · **Android 22**
 
 Смотрите фильмы и ролики вместе, даже если вы в разных городах. Хозяин комнаты управляет воспроизведением, а друзья смотрят синхронно, разговаривают и отправляют реакции. Для входа по приглашению достаточно браузера.
 
@@ -17,13 +17,25 @@
 | Платформа | Файл | Как запустить |
 | --- | --- | --- |
 | Android 7+ | [Maidensoul 22 (APK)](https://maidenchaos.github.io/kinosfera/downloads/Maidensoul-22.apk) · [ZIP](https://maidenchaos.github.io/kinosfera/downloads/Maidensoul-22.zip) | Maidensoul 22 устанавливается рядом со старым Connect 21. Войдите в прежний аккаунт, чтобы открыть те же комнаты, баннер и музыку. |
-| Windows 10 и 11, x64 | [Maidensoul-22.0.0.exe](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-22.0.0.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
-| Linux, x86-64 | [Maidensoul-22.0.0.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-22.0.0.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
+| Windows 10 и 11, x64 | [Maidensoul-23.0.0.exe](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-23.0.0.exe) | Переносимый запуск. EXE открывает актуальную веб-версию. |
+| Linux, x86-64 | [Maidensoul-23.0.0.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-23.0.0.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
 | macOS, iOS и другие системы | [Веб-версия](https://kinosfera.maidenchaos.workers.dev/) | Откройте сайт в современном браузере. На iPhone в Safari его можно добавить на экран «Домой». |
 
-Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. [Официальное зеркало выпуска 22 и контрольные суммы](https://github.com/maidenchaos/kinosfera/releases/tag/v22.0.0). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. Для совместимости доступны [прежние лаунчеры ПК и Android Connect 21](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0). Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
+Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. [Официальное зеркало Android 22 и предыдущих сборок ПК](https://github.com/maidenchaos/kinosfera/releases/tag/v22.0.0). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. Для совместимости доступны [прежние лаунчеры ПК и Android Connect 21](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0). Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
 
-## Веб-обновление 87
+## Maidensoul Desktop 23
+- Исполняемый файл Windows и AppImage Linux обозначены как **Maidensoul 23.0.0**. Обновлены файлы оформления, сборки и страницы загрузок.
+- Старые ярлыки могут сохранить прежнюю подпись: удалите такой ярлык и создайте новый от скачанного файла. Не удаляйте данные браузера или сам аккаунт.
+- Установщики не содержат локальную копию сайта. Аккаунты, настройки и ссылки на комнаты остаются прежними. [Контрольные суммы Desktop 23](downloads/SHA256SUMS-desktop-23).
+- APK Android 22 и прежние релизы остаются доступными без замены подписи.
+
+## Веб-обновление 97
+- **Настройки → Коды восстановления**: восемь одноразовых кодов можно сохранить заранее. Почта не требуется; после сброса пароля старый набор и сеансы входа отзываются.
+- В «Киновечере» показываются фильмы с 2000 года, без повторов внутри круга. В меню выбора источников доступна личная история просмотра.
+- После просмотра все участники видят голосование прямо в «Похожих видео». Прежние пакеты открывают ту же веб-версию.
+- Папка `web/` содержит отдельную переносимую сборку на Node.js и SQLite, а не точную копию размещённого Web 97.
+
+## Веб-обновление 87 (архив)
 
 - По окончании видео видна очередь; следующее видео из неё запускает ведущий.
 - VK Видео открывается внутри Maidensoul с подборкой и поиском. Доступность роликов зависит от VK.
@@ -51,11 +63,11 @@
 В каталоге загрузки выполните
 
 ```sh
-chmod +x Maidensoul-22.0.0.AppImage
-./Maidensoul-22.0.0.AppImage
+chmod +x Maidensoul-23.0.0.AppImage
+./Maidensoul-23.0.0.AppImage
 ```
 
-Если FUSE недоступен, используйте `./Maidensoul-22.0.0.AppImage --appimage-extract-and-run`.
+Если FUSE недоступен, используйте `./Maidensoul-23.0.0.AppImage --appimage-extract-and-run`.
 
 ## Что нового в архивной версии 18
 
@@ -136,14 +148,14 @@ apksigner verify --verbose my-build.apk
 
 ### Windows и Linux
 
-Сборка выполняется из корня проекта в Linux x86-64. Для Windows нужны Zig 0.13.0 и ImageMagick 6. Для Linux установите squashfs-tools и curl. Скрипт проверяет контрольную сумму загружаемого AppImage runtime. Если upstream обновился, укажите проверенный локальный файл в переменной RUNTIME.
+Сборка выполняется из корня проекта в Linux x86-64. Сборка Windows 23 проверена с Zig 0.15.2 и ImageMagick. Для Linux установите squashfs-tools и curl. Скрипт проверяет контрольную сумму загружаемого AppImage runtime. Если upstream обновился, укажите проверенный локальный файл в переменной RUNTIME.
 
 ```sh
 ./desktop/build-win.sh
 ./desktop/build-linux.sh
 ```
 
-Локальные сборки `Maidensoul.exe` и `Maidensoul.AppImage` появятся в `desktop/`. На странице загрузок их имена включают номер выпуска. Для смены адреса отредактируйте `windows.c` и `AppRun`.
+Локальные сборки `Maidensoul-23.0.0.exe` и `Maidensoul-23.0.0.AppImage` появятся в `desktop/`. На странице загрузок их имена включают номер выпуска. Для смены адреса отредактируйте `windows.c` и `AppRun`.
 
 ## Лицензия
 

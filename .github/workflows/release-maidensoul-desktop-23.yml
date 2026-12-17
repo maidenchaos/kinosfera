@@ -1,0 +1,34 @@
+name: Publish Maidensoul Desktop 23
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release-maidensoul-desktop-23.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: maidensoul-desktop-23
+jobs:
+  publish:
+    if: github.repository == 'maidenchaos/kinosfera' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Confirm artifacts and create the release once
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v23.0.0 --repo "$GITHUB_REPOSITORY" --json tagName >/dev/null 2>&1; then
+            echo "v23.0.0 already exists; no files were replaced"
+            exit 0
+          fi
+          work="$(mktemp -d)"
+          cd "$work"
+          for name in Maidensoul-23.0.0.exe Maidensoul-23.0.0.AppImage SHA256SUMS-desktop-23; do
+            gh api "repos/$GITHUB_REPOSITORY/contents/downloads/$name?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > "$name"
+          done
+          sha256sum --strict --check SHA256SUMS-desktop-23
+          gh release create v23.0.0 Maidensoul-23.0.0.exe Maidensoul-23.0.0.AppImage SHA256SUMS-desktop-23 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Maidensoul Desktop 23" \
+            --notes 'Переносимые лаунчеры Maidensoul для Windows x64 и Linux x86-64. Сайт и аккаунты не меняются. Файлы без подписи издателя; сверяйте SHA-256. [Подписанный Android 22 и предыдущие лаунчеры](https://github.com/maidenchaos/kinosfera/releases/tag/v22.0.0).'

@@ -1,10 +1,12 @@
 [Desktop Entry]
 Type=Application
 Name=Maidensoul
+GenericName=Watch party
+GenericName[ru]=Совместный просмотр
 Comment=Watch videos together
 Comment[ru]=Совместный просмотр видео
 Exec=AppRun
 Icon=maidensoul
 Categories=AudioVideo;Video;
 Terminal=false
-X-AppImage-Version=22.0.0
+X-AppImage-Version=23.0.0
