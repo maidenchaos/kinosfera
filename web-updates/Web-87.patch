@@ -1,0 +1,1293 @@
+diff --git a/app/QuietChatControl.tsx b/app/QuietChatControl.tsx
+index 1564c9c..d611235 100644
+--- a/app/QuietChatControl.tsx
++++ b/app/QuietChatControl.tsx
+@@ -48,7 +48,7 @@ export default function QuietChatControl({en}:{en:boolean}){
+   ?en?'Allow notifications for '+origin+' in your browser’s site settings.':'Разрешите уведомления для '+origin+' в настройках сайта в браузере.'
+   :status==='unsupported'
+    ?en?'This app cannot show system notifications. Use the site in Chrome on Android, or add it to the iPhone Home Screen.':'Здесь системные уведомления недоступны. На Android открой сайт в Chrome, на iPhone добавь его на экран «Домой».'
+-   :en?'For new messages in your room while you’re away. Always silent.':'О новых сообщениях в твоей комнате, когда приложение в фоне. Без звука.'
++   :en?'For new messages while the room is in the background. Silent; the sender’s nickname may appear on the lock screen.':'О новых сообщениях, когда комната в фоне. Без звука; ник отправителя может появиться на экране блокировки.'
+  return <div className="quietChatSetting"><div><Bell size={16} aria-hidden="true"/><strong>{title}</strong></div>
+  <small>{detail}</small>
+  <button type="button" aria-label={title} aria-pressed={status==='ready'} disabled={busy||testing||unavailable} onClick={()=>void toggle()}>
+diff --git a/app/account/route.ts b/app/account/route.ts
+index b81f81e..1ef0913 100644
+--- a/app/account/route.ts
++++ b/app/account/route.ts
+@@ -2,12 +2,16 @@ import {customAvatar} from '../profileAvatar'
+ import {watchKey,delivered} from '../delivery'
+ import {env} from 'cloudflare:workers'
+ import {identity,derive,digest,googleId,cookie} from '../auth'
+-const result=(data:any,token?:string,key='kino',age=2592000)=>Response.json(data,{headers:{'Cache-Control':'no-store',...(token===undefined?{}:{'Set-Cookie':'__Host-'+key+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(token?age:0)})}})
++import {boundedJsonRecord,privateHeaders,privateRequestAllowed} from '../privateRequest'
++const result=(data:any,token?:string,key='kino',age=2592000)=>Response.json(data,{headers:{...privateHeaders,...(token===undefined?{}:{'Set-Cookie':'__Host-'+key+'='+token+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(token?age:0)})}})
+ const error=(error:string)=>result({error})
+ export async function POST(req:Request){
+- if(req.headers.get('content-type')?.split(';')[0]!=='application/json'||req.headers.get('sec-fetch-site')==='cross-site')return new Response('',{status:403})
++ if(!privateRequestAllowed(req,true))return Response.json({error:'Запрос недоступен.'},{status:403,headers:privateHeaders})
++ if(req.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')return Response.json({error:'Неверный формат запроса.'},{status:415,headers:privateHeaders})
++ const payload=await boundedJsonRecord(req,192*1024)
++ if('status' in payload)return Response.json({error:payload.status===413?'Запрос слишком большой.':'Неверный формат запроса.'},{status:payload.status,headers:privateHeaders})
+  const db=(env as any).DB,q=(sql:string,...args:any[])=>db.prepare(sql).bind(...args)
+- const {body,clientId,replyId,watch,readTo,action,username,name,password,credential,photo,code,channel}=await req.json() as any
++ const {body,clientId,replyId,watch,readTo,action,username,name,password,credential,photo,code,channel}=payload.value as any
+  const u=String(username||'').trim().replace(/^@/,'').toLowerCase(),n=String(name||'').trim(),now=Date.now()
+  const client=(env as any).GOOGLE_CLIENT_ID||''
+  const me=await identity(req,q)
+@@ -106,7 +110,9 @@ export async function POST(req:Request){
+  q('SELECT w.live_key FROM direct_watch w JOIN logins l ON l.digest=w.login AND l.username=w.viewer WHERE w.viewer=? AND w.friend=? AND w.seen>? AND l.expires>? LIMIT 16',u,self,now-20000,now),
+  q('DELETE FROM direct_messages WHERE sent<?',cutoff),q('DELETE FROM direct_watch WHERE seen<?',now-20000)])
+  if(!saved.results.length)return unavailable()
+- return delivered('direct',saved.results[0],targets.results)
++ const response=delivered('direct',saved.results[0],targets.results)
++ for(const [key,value] of Object.entries(privateHeaders))response.headers.set(key,value)
++ return response
+  }
+  const ops=[]
+  const key=await watchKey(watch)
+@@ -159,9 +165,10 @@ export async function POST(req:Request){
+ export async function GET(req:Request){
+  const db=(env as any).DB,q=(sql:string,...args:any[])=>db.prepare(sql).bind(...args)
+  const id=new URL(req.url).searchParams.get('avatar')
+- if(!id||!await identity(req,q))return new Response(null,{status:404})
++ if(!privateRequestAllowed(req)||!id||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)||!await identity(req,q))return new Response(null,{status:404,headers:privateHeaders})
+  const row=await q('SELECT photo FROM portraits WHERE revision=?',id).first()
+  const photo=customAvatar(row?.photo)
+- if(!photo)return new Response(null,{status:404})
+- return new Response(Uint8Array.from(atob(photo.split(',')[1]),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg','Cache-Control':'private, max-age=3600','X-Content-Type-Options':'nosniff'}})
++ if(!photo)return new Response(null,{status:404,headers:privateHeaders})
++ try{return new Response(Uint8Array.from(atob(photo.split(',')[1]),c=>c.charCodeAt(0)),{headers:{...privateHeaders,'Content-Type':'image/jpeg'}})}
++ catch{return new Response(null,{status:404,headers:privateHeaders})}
+ }
+diff --git a/app/api/profile-media/handler.ts b/app/api/profile-media/handler.ts
+index b1f51af..81a53ad 100644
+--- a/app/api/profile-media/handler.ts
++++ b/app/api/profile-media/handler.ts
+@@ -1,9 +1,10 @@
++import {privateHeaders,privateRequestAllowed} from '../../privateRequest.ts'
+ import {cleanTrackTitle,mp4HasSound,mp4HasVideo,sniffMusic,trackTitleByteLimit,trackUploadData} from '../../profileMusicFiles.ts'
+ import {publicOrigin,legacyOrigin} from '../../domain.ts'
+ const chunk=1024*1024, limits={photo:4*chunk,video:32*chunk,track:12*chunk}
+ const audio=new Set(['audio/mpeg','audio/mp4','audio/wav','audio/ogg','audio/flac','audio/aac'])
+ const ingress=new Set([publicOrigin,legacyOrigin,'https://kino-access-production.up.railway.app'])
+-const base={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','Content-Security-Policy':"default-src 'none'; sandbox"}
++const base={...privateHeaders,'Content-Security-Policy':"default-src 'none'; sandbox"}
+ type Kind=keyof typeof limits
+ type Row={id:string;kind:Kind;mime:string;title:string;bytes:number;revision:string}
+ type Query=(sql:string,...args:any[])=>any
+@@ -88,6 +89,7 @@ export async function profileMedia(req:Request,db:any,identity:(req:Request,q:Qu
+  const op=searchParams.get('op')
+  if(!reading&&op!=='upload'&&op!=='upload-track'&&op!=='remove')return absent(400)
+  const incoming=req.headers.get('origin'),site=req.headers.get('sec-fetch-site')
++ if(reading&&!privateRequestAllowed(req))return absent(403)
+  if(!reading&&((site&&site!=='same-origin')||!incoming||(incoming!==origin&&!(ingress.has(origin)&&ingress.has(incoming)))))return absent(403)
+  if((id||!reading)&&id!=='banner'&&!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id))return absent(400)
+  const requested=searchParams.get('user')
+diff --git a/app/api/profile-stats/handler.ts b/app/api/profile-stats/handler.ts
+index 7f328a3..e001a40 100644
+--- a/app/api/profile-stats/handler.ts
++++ b/app/api/profile-stats/handler.ts
+@@ -1,3 +1,4 @@
++import {privateRequestAllowed} from '../../privateRequest.ts'
+ import {legacyOrigin, publicOrigin} from '../../domain.ts'
+ 
+ const UTC_DAY_MS = 86_400_000
+@@ -126,7 +127,7 @@ async function saveVisibility(q: Query, user: string, data: ShareInput) {
+ export async function profileStatsResponse(req: Request, db: D1Database, identify: Identify): Promise<Response> {
+   if (req.method !== 'GET' && req.method !== 'POST')
+     return reply({error: 'method_not_allowed'}, 405, {Allow: 'GET, POST'})
+-  if (req.headers.get('sec-fetch-site') === 'cross-site') return reply({error: 'forbidden'}, 403)
++  if (!privateRequestAllowed(req, req.method === 'POST')) return reply({error: 'forbidden'}, 403)
+   const url = new URL(req.url)
+   if (req.method === 'POST' && !validPostOrigin(req, url.origin)) return reply({error: 'forbidden'}, 403)
+ 
+diff --git a/app/api/route.ts b/app/api/route.ts
+index 82cdb23..7244636 100644
+--- a/app/api/route.ts
++++ b/app/api/route.ts
+@@ -328,12 +328,16 @@ export async function POST(req:Request){
+  }
+  if(host&&action==='finish'&&typeof video==='string'){
+  const seed=crypto.getRandomValues(new Uint32Array(1))[0]||1
+- if(revision!==null)batch.push(...takeQueued(q,roomQueue,'video=? AND finished=0 AND media_revision=?',[video,revision]))
+- else legacyFinishAt=batch.length
+- batch.push(q(`UPDATE rooms SET finished=?,playing=0,position=0,changed=?,voteUntil=NULL,options=?
++ // New clients preview the shared queue after playback; older hosts retain
++ // automatic advance, and hosts without a revision cannot consume the queue.
++ const preview=input.previewQueue===true&&revision!==null?1:0
++ if(revision!==null&&!preview)batch.push(...takeQueued(q,roomQueue,'video=? AND finished=0 AND media_revision=?',[video,revision]))
++ else if(revision===null)legacyFinishAt=batch.length
++ batch.push(q(`UPDATE rooms SET finished=?,playing=0,position=0,changed=?,voteUntil=NULL,options=?,
++  media_revision=media_revision+CASE WHEN ?=1 AND EXISTS(SELECT 1 FROM room_video_queue WHERE room=rooms.id) THEN 1 ELSE 0 END
+   WHERE id=? AND video=? AND finished=0 AND (? IS NULL OR media_revision=?)
+-  AND NOT EXISTS(SELECT 1 FROM room_video_queue WHERE room=rooms.id) AND ${guard} RETURNING finished`,
+-  seed,now,JSON.stringify(validRelatedOptions(options,video)?options:[]),room,video,revision,revision,...auth))
++  AND (?=1 OR NOT EXISTS(SELECT 1 FROM room_video_queue WHERE room=rooms.id)) AND ${guard} RETURNING finished`,
++  seed,now,JSON.stringify(validRelatedOptions(options,video)?options:[]),preview,room,video,revision,revision,preview,...auth))
+  }
+  if(host&&action==='control'&&typeof video==='string'&&video.length<2048&&/^(?:[\w-]{11}|https:\/\/[^\s]+)$/i.test(video)&&Number.isFinite(pos)&&typeof title==='string'){
+   const mediaKey=queueMediaKey(normalizeQueueVideo(video))
+diff --git a/app/api/usage/handler.ts b/app/api/usage/handler.ts
+index df24475..a4872cf 100644
+--- a/app/api/usage/handler.ts
++++ b/app/api/usage/handler.ts
+@@ -1,3 +1,5 @@
++import {boundedJsonRecord,privateHeaders,privateRequestAllowed} from '../../privateRequest.ts'
++
+ // A visible client starts a fresh interval on resume and pulses every 30 s.
+ // Never carry time across a delayed interval, even if a browser slept mid-tab.
+ const MAX_GAP_MS = 45_000
+@@ -7,7 +9,7 @@ type Identify = (req: Request, q: Query) => Promise<{username: string} | null>
+ type Counter = {active_ms: number}
+ 
+ const reply = (data: object, status = 200) =>
+-  Response.json(data, {status, headers: {'Cache-Control': 'private, no-store', Vary: 'Cookie'}})
++  Response.json(data, {status, headers: privateHeaders})
+ 
+ // Only one watermark per user. D1 serializes these upserts; a duplicate or
+ // out-of-order pulse can't move it backwards. A second tab starting mid-period
+@@ -26,13 +28,15 @@ export async function usageResponse(
+   req: Request, db: D1Database, identify: Identify, enabled: boolean
+ ): Promise<Response> {
+   if (!enabled) return reply({error: 'not_found'}, 404)
+-  if (req.headers.get('sec-fetch-site') === 'cross-site') return reply({error: 'forbidden'}, 403)
++  if (!privateRequestAllowed(req, req.method === 'POST')) return reply({error: 'forbidden'}, 403)
+ 
+   let heartbeat = false
+   if (req.method === 'POST') {
+     if (req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json')
+       return reply({error: 'json_required'}, 415)
+-    const body = await req.json().catch(() => null) as {action?: unknown} | null
++    const parsed = await boundedJsonRecord(req, 256)
++    if ('status' in parsed) return reply({error: parsed.status === 413 ? 'body_too_large' : 'invalid_action'}, parsed.status)
++    const body = parsed.value
+     if (!body || (body.action !== 'start' && body.action !== 'heartbeat') || Object.keys(body).length !== 1)
+       return reply({error: 'invalid_action'}, 400)
+     heartbeat = body.action === 'heartbeat'
+diff --git a/app/chatNotifications.ts b/app/chatNotifications.ts
+index 47bb2ac..fe8086a 100644
+--- a/app/chatNotifications.ts
++++ b/app/chatNotifications.ts
+@@ -2,9 +2,10 @@
+ // receive normal chat events. Web Push subscriptions are coordinated by the
+ // app elsewhere; this helper does not cache chat data or prefill permissions.
+ import {productName} from './brand.mjs'
++import {roomSenderTitle} from './roomNotificationModel.ts'
+ 
+ export type ChatNotificationStatus = 'off'|'ready'|'blocked'|'unsupported'
+-type Notice = {kind:'room'|'direct'; id:number|string; room?:string; preview?:string}
++type Notice = {kind:'room'|'direct'; id:number|string; room?:string; preview?:string; sender?:string}
+ type Target = {from:'kino-chat-v1'; kind:'room'; room:string}|{from:'kino-chat-v1'; kind:'direct'}
+ type NoticeOptions = NotificationOptions&{silent?:boolean;renotify?:boolean}
+ const preference='kino-chat-notifications-v1'
+@@ -98,7 +99,7 @@ export function chatNotificationRegistration(){
+  const serviceWorker=serviceWorkers()
+  if(!serviceWorker)return Promise.resolve(undefined)
+  if(!registration){
+-  const job=Promise.resolve().then(()=>serviceWorker.register(workerPath,{scope:'/'}))
++  const job=Promise.resolve().then(()=>serviceWorker.register(workerPath,{scope:'/',updateViaCache:'none'}))
+    .then(waitForActive).catch(()=>undefined)
+   registration=job
+   void job.then(result=>{if(!result&&registration===job)registration=undefined})
+@@ -148,9 +149,9 @@ function validId(id:number|string){
+ 
+ const noticeTag=(target:Target)=>tagPrefix+(target.kind==='room'?'room-'+target.room:'direct')
+ 
+-function initialData(target:Target,id:Notice['id'],english:boolean,preview:string){
++function initialData(target:Target,id:Notice['id'],english:boolean,preview:string,sender?:string){
+  return {
+-  title:productName,
++  title:(target.kind==='room'&&roomSenderTitle(sender))||productName,
+   options:{
+    body:preview||(target.kind==='room'
+     ?english?'New message in a room.':'Новое сообщение в комнате.'
+@@ -216,24 +217,25 @@ function sameOrNewer(previous:unknown,id:Notice['id']){
+   (typeof previous==='number'&&typeof id==='number'&&previous>id))
+ }
+ 
+-async function matchingCard(reg:ServiceWorkerRegistration,target:Target,id:Notice['id']){
++async function existingCards(reg:ServiceWorkerRegistration,target:Target){
+  const tag=noticeTag(target)
+  try{
+   const cards=await reg.getNotifications?.({tag})
+-  return !!cards?.some(item=>item.tag===tag&&item.data?.from===target.from&&sameOrNewer(item.data.id,id))
+- }catch{return false}
++  return (cards??[]).filter(item=>item.tag===tag&&item.data?.from===target.from)
++ }catch{return []}
+ }
+ 
+ function localFallback(reg:ServiceWorkerRegistration|undefined,target:Target,notice:Notice,english:boolean,canShow:()=>boolean){
+  const run=fallbackQueue.then(async()=>{
+   if(!canShow())return false
+-  const details=()=>initialData(target,notice.id,english,chatNotificationPreview()?plainChatPreview(notice.preview):'')
++  const details=()=>initialData(target,notice.id,english,chatNotificationPreview()?plainChatPreview(notice.preview):'',notice.sender)
+   if(reg){
+    // Web Push may have shown a matching card during the failed local attempt.
+-   if(await matchingCard(reg,target,notice.id))return true
++   const previous=await existingCards(reg,target)
++   if(previous.some(card=>sameOrNewer(card.data.id,notice.id)))return true
+    if(!canShow())return false
+    const {title,options}=details()
+-   try{await reg.showNotification(title,options);return true}catch{}
++   try{await reg.showNotification(title,{...options,renotify:previous.length>0});return true}catch{}
+   }
+   if(!canShow())return false
+   const {title,options}=details()
+@@ -262,13 +264,19 @@ export async function notifyBackgroundChat(notice:Notice,current=()=>true):Promi
+   const english=document.documentElement.lang==='en'
+   if(reg?.active){
+    const preview=chatNotificationPreview()?plainChatPreview(notice.preview):''
+-   const result=await workerNotice(reg.active,{type:'kino-chat-local',...target,id:notice.id,lang:english?'en':'ru',...(preview?{preview}:{})}).catch(()=>'failed' as const)
++   const sender=target.kind==='room'?roomSenderTitle(notice.sender):''
++   const result=await workerNotice(reg.active,{type:'kino-chat-local',...target,id:notice.id,lang:english?'en':'ru',...(sender?{sender}:{}),...(preview?{preview}:{})}).catch(()=>'failed' as const)
+    if(result==='shown'||result==='duplicate')return true
+    if(result==='foreground'||result==='ignored')return false
+    // An older or slow worker can show a card after the acknowledgment deadline,
+    // or correctly suppress it for a focused sibling. Never show a second card
+    // when postMessage succeeded and the worker's decision is unknown.
+-   if(result==='unknown')return await matchingCard(reg,target,notice.id)
++   if(result==='unknown'){
++    const matched=(await existingCards(reg,target)).some(card=>sameOrNewer(card.data.id,notice.id))
++    // Retry this ID if it is seen again; an unknown ACK is not delivery.
++    if(!matched)seen.delete(key)
++    return matched
++   }
+   }
+   if(await localFallback(reg,target,notice,english,canShow))return true
+  }catch{}
+diff --git a/app/discover.tsx b/app/discover.tsx
+index 7073e06..446b0eb 100644
+--- a/app/discover.tsx
++++ b/app/discover.tsx
+@@ -1,14 +1,17 @@
+ 'use client'
+ 
+-import {tr} from './locale'
++import {tr,language} from './locale'
+ import {productName} from './brand.mjs'
+ import {useEffect,useMemo,useState} from 'react'
+ import movies from './movies.json'
+ import extras from './mosfilm.json'
++import snapshot from './api/movie-night/snapshot.json'
++import {buildVkCatalog,matchesVk,uniqueVk,vkEmbed} from './vkCatalog'
+ import Cinema from './cinema'
+ import {source,searchService,isLink,live} from './sources'
+ import {RoomQueueAddButton} from './RoomVideoQueue'
+ import {Search,Play,Link2,Clock3,Home,ExternalLink,X} from 'lucide-react'
++const vkShelf=buildVkCatalog(extras,snapshot)
+ const clean=(s:string)=>s.toLowerCase().replaceAll('ё','е').replace(/[^а-яa-z0-9]/g,'')
+ const theatres=['Кинопоиск','Иви','Okko','Wink']
+ const streams=['YouTube','VK Видео','RUTUBE','Dailymotion','Internet Archive']
+@@ -31,10 +34,11 @@ function mix(rows:string[][]){
+  return all
+ }
+ export default function Discover({openLink,choose,films,initial='',only='',open,onQueue,inRoom=false,queueOnly=false}:any){
+- const [page,setPage]=useState(0)
++ const [page,setPage]=useState(0),[attempt,retry]=useState(0),[vkLimited,setVkLimited]=useState(false)
++ const en=language()==='en'
+  const [end,setEnd]=useState(false)
+  const [provider,filter]=useState(only||'Все'),[q,type]=useState(initial),[limit,more]=useState(18),[remote,show]=useState<string[][]>([]),[busy,wait]=useState(false),[android,native]=useState(false),[arch,archive]=useState<string[][]>([]),[history,past]=useState<string[][]>([]),[recent,toggle]=useState(false),[tag,mark]=useState('Все'),[err,fail]=useState('')
+- const channel=['YouTube','VK Видео'].includes(only),vk=only==='VK Видео',cinema=theatres.includes(provider)
++ const channel=['YouTube','VK Видео'].includes(only),vk=only==='VK Видео',cinema=theatres.includes(provider),vkArea=provider==='VK Видео'
+  useEffect(()=>{
+  native(navigator.userAgent.includes("Kinosfera/"))
+  try{past(JSON.parse(localStorage.getItem('kino-watch-list')||'[]'))}catch{}
+@@ -46,28 +50,28 @@ export default function Discover({openLink,choose,films,initial='',only='',open,
+  return()=>{active=false}
+  },[!!q,provider,cinema])
+  useEffect(()=>{
+- if(!vk||!page){show([]);more(18);setEnd(false)}fail('')
+- const term=q.trim()||(vk?(tag==='Все'?'видео':tag):'')
+- if(cinema||recent||!term||isLink(q)){wait(false);return}
++ if(!vkArea||!page){show([]);more(18);setEnd(false)}fail('');setVkLimited(false)
++ const term=q.trim()||(vk&&tag!=='Все'&&tag!=='Фильмы'?tag:'')
++ if(cinema||recent||!term||isLink(q)){setEnd(true);wait(false);return}
+  const controller=new AbortController()
+  wait(true)
+  const timer=setTimeout(async()=>{
+- const routes=vk||provider==='VK Видео'?['vk']:only==='YouTube'?['find']:only?['web']:['find','web']
++ const routes=vkArea?['vk']:only==='YouTube'?['find']:only?['web']:['find','web']
+  await Promise.all(routes.map(async route=>{
+  try{
+  const res=await fetch('/'+(route==='vk'?'find':route)+'?q='+encodeURIComponent(term)+(route==='vk'?'&platform=vk&page='+page:''),{signal:controller.signal})
+- if(!res.ok){if(vk)setEnd(true);return}
++ if(!res.ok){if(vkArea&&!controller.signal.aborted){setVkLimited(true);setEnd(true)}return}
+  const data=await res.json() as string[][]
+  if(!controller.signal.aborted&&Array.isArray(data)){
+- if(vk)setEnd(!data.some(row=>!remote.some(old=>old[0]===row[0])))
++ if(vkArea){const found=uniqueVk(data).filter(row=>matchesVk(row,term));setVkLimited(res.headers.get('X-VK-Search-Status')==='offline');setEnd(res.headers.get('X-VK-Has-More')!=='1'||!found.some(row=>!remote.some(old=>old[0]===row[0])));show(prev=>uniqueVk([...prev,...found]));return}
+  show(prev=>[...prev,...data])
+  }
+- }catch{}
++ }catch{if(vkArea&&!controller.signal.aborted){setVkLimited(true);setEnd(true)}}
+  }))
+  if(!controller.signal.aborted)wait(false)
+  },480)
+  return()=>{clearTimeout(timer);controller.abort()}
+- },[q,only,cinema,recent,page,vk?tag:'',provider])
++ },[q,only,cinema,recent,page,vk?tag:'',provider,attempt])
+  const rows=useMemo(()=>{
+  if(cinema)return []
+  const n=clean(q)
+@@ -75,7 +79,12 @@ export default function Discover({openLink,choose,films,initial='',only='',open,
+  const library=[...shorts,...movies,...extras]
+  const match=(row:string[])=>!n||clean(row.slice(1).join(' ')).includes(n)
+  const matches=library.filter(match)
+- const list=recent?history.filter(match):vk?remote:[...matches,...remote]
++ if(vkArea){
++  const term=q.trim()||(vk&&tag!=='Все'&&tag!=='Фильмы'?tag:'')
++  if(isLink(q))return []
++  return uniqueVk(recent?history:vkShelf.concat(remote)).filter(row=>matchesVk(row,term))
++ }
++ const list=recent?history.filter(match):[...matches,...remote]
+  if(!recent&&(n||provider==='Internet Archive')&&!channel)for(const [id,title,year] of arch){
+  if(n&&!clean(title+' '+year).includes(n))continue
+  list.push(['https://archive.org/embed/'+id,title,'Internet Archive','', 'https://archive.org/services/img/'+id,year])
+@@ -87,13 +96,16 @@ export default function Discover({openLink,choose,films,initial='',only='',open,
+  seen.add(x[0]);return true
+  })
+  return provider==='Все'?mix(unique):unique
+- },[q,arch,history,recent,provider,tag,remote,cinema])
++ },[q,arch,history,recent,provider,tag,remote,cinema,vkArea,vk])
+  function add(row:string[]){
+  if(!queueOnly)try{localStorage.setItem('kino-watch-list',JSON.stringify([row,...history.filter(x=>x[0]!==row[0])].slice(0,40)))}catch{}
+  choose([row[0],row[1].slice(0,100)],{channel:row[2],duration:row[3],thumbnail:row[4]||(!row[0].startsWith('http')?thumb(row):undefined)})
+  }
+  function act(){
+- if(isLink(q)){openLink(q)}else if(vk){toggle(false);mark('Все');setPage(0)}else if(channel&&q.trim()&&!inRoom)searchService(only,q)
++ if(isLink(q)){
++  if(vkArea&&!vkEmbed(/^https?:/i.test(q.trim())?q.trim():'https://'+q.trim())){fail(en?'Paste a VK Video link.':'Вставьте прямую ссылку на ролик VK Видео.');return}
++  openLink(q)
++ }else if(vkArea){toggle(false);mark('Все');setPage(0);retry(n=>n+1)}else if(channel&&q.trim()&&!inRoom)searchService(only,q)
+  }
+  const tags=vk?['Все','Музыка','Игры','Спорт','Блоги','Юмор','Наука','Новости','Путешествия','Технологии','Клипы','Фильмы']:['Все','Мосфильм','Мультфильмы','Больше часа']
+  return <div className={'discover '+(channel?'feed':'')}>
+@@ -105,16 +117,17 @@ export default function Discover({openLink,choose,films,initial='',only='',open,
+  <div className="feedmeta"><span>{recent?tr('История'):q?tr('Результаты'):vk?tr(tag):tr('Рекомендации')}</span><button onClick={()=>android&&!q&&(!vk||tag==='Все')?location.assign(vk?'/pick-vk':'/pick-youtube'):searchService(only,q||(vk&&tag!=='Все'?tag:''))}>{q?tr('Больше на '):tr('Открыть ')}{only}<ExternalLink size={15}/></button></div></>:!only&&<div className="chips filters">{['Все',...streams,...theatres].map(t=><button key={t} className={provider===t?'chosen':''} onClick={()=>{filter(t);more(18)}}>{tr(t)}</button>)}</div>}
+  {cinema?<Cinema key={provider} termFromParent={q} platform={provider}/>:<>
+  {!channel&&!q&&!only&&<p className="cataloghint">{tr("Выберите площадку или введите название для поиска по нескольким источникам. Кинотеатры открываются отдельно от общего плеера.")}</p>}
+- {vk&&!recent&&<button className="new" onClick={()=>android&&!q?location.assign('/pick-vk'):searchService(only,q)}>{tr('Весь каталог VK Видео')} <ExternalLink size={16}/></button>}
++ {vkArea&&!recent&&!q.trim()&&(tag==='Все'||tag==='Фильмы')&&<p className="cataloghint">{en?'A selection of public videos from VK Video. Play a video here or search by title.':'Подборка открытых видео VK. Выберите видео здесь или поищите по названию.'}</p>}
+  {busy&&<div className="progressline" role="status" aria-label={tr('Поиск видео')}/>}
+  {err&&<p role="status">{tr(err)}</p>}
+- {vk&&!rows.length&&!busy&&!recent?<p>{tr("Откройте каталог VK для поиска по всем доступным вам видео или вставьте ссылку на ролик.")}</p>:!rows.length&&!busy&&!err&&<p>{recent?tr('Здесь появятся выбранные видео.'):isLink(q)?tr('Нажмите кнопку поиска, чтобы добавить видео.'):channel?tr('В подборке нет совпадений. Попробуйте поиск на ')+only+'.':q?tr('Совпадений нет. Попробуйте Google или выберите другой источник.'):tr('Введите название фильма для поиска.')}</p>}
++ {vkArea&&vkLimited&&!busy&&!recent&&<p role="status">{en?'Extended VK search is unavailable. Showing any matches from our VK selection.':'Расширенный поиск VK недоступен. Показываем совпадения из нашей подборки VK.'} <button type="button" className="new" onClick={()=>{setPage(0);retry(n=>n+1)}}>{en?'Retry search':'Повторить поиск'}</button></p>}
++ {!rows.length&&!busy&&!err&&<p>{recent?tr('Здесь появятся выбранные видео.'):isLink(q)?tr('Нажмите кнопку поиска, чтобы добавить видео.'):vkArea?(en?'No matching VK videos. Try another title or paste a VK Video link.':'Совпадений в VK нет. Попробуйте другое название или вставьте ссылку VK Видео.'):channel?tr('В подборке нет совпадений. Попробуйте поиск на ')+only+'.':q?tr('Совпадений нет. Попробуйте Google или выберите другой источник.'):tr('Введите название фильма для поиска.')}</p>}
+  <div className="grid">{rows.slice(0,limit).map(row=>{
+  const [id,title,owner,duration]=row
+  const label=channel?owner:providerOf(row)
+- const card=<button key={id} type="button" className="card" onClick={()=>add(row)}><div>{vk&&!row[4]?<span aria-hidden="true" style={{position:'absolute',inset:0,display:'grid',placeItems:'center',fontSize:66,color:'#ffffff22',background:'linear-gradient(130deg,#1670c5,#273054)'}}>VK</span>:<img loading="lazy" src={thumb(row)} alt="" onError={e=>{if(!e.currentTarget.src.endsWith('/charge.jpg'))e.currentTarget.src='/charge.jpg'}}/>}<Play fill="white"/>{duration&&<span>{duration}</span>}</div><section>{channel&&<i>{label.slice(0,1).toUpperCase()}</i>}<div><strong>{title}</strong><small>{tr(label)}{!channel&&label==='YouTube'?' · '+owner:''}{(vk||label==='Internet Archive')&&row[5]?' · '+row[5]:''}</small></div></section></button>
++ const card=<button key={id} type="button" className="card" onClick={()=>add(row)}><div>{vkArea&&!row[4]?<span aria-hidden="true" style={{position:'absolute',inset:0,display:'grid',placeItems:'center',fontSize:66,color:'#ffffff22',background:'linear-gradient(130deg,#1670c5,#273054)'}}>VK</span>:<img loading="lazy" src={thumb(row)} alt="" onError={e=>{if(!e.currentTarget.src.endsWith('/charge.jpg'))e.currentTarget.src='/charge.jpg'}}/>}<Play fill="white"/>{duration&&<span>{duration}</span>}</div><section>{channel&&<i>{label.slice(0,1).toUpperCase()}</i>}<div><strong>{title}</strong><small>{tr(label)}{!channel&&label==='YouTube'?' · '+owner:''}{(vkArea||label==='Internet Archive')&&row[5]?' · '+row[5]:''}</small></div></section></button>
+  return onQueue&&!queueOnly&&!live(id)?<div key={id} className="queueSearchResult">{card}<RoomQueueAddButton videoTitle={title} onClick={()=>onQueue([id,title],{channel:owner,duration,thumbnail:row[4]||(!id.startsWith('http')?thumb(row):undefined)})}/></div>:card})}</div>
+- {vk&&!recent&&!busy&&!end&&rows.length<=limit&&!isLink(q)&&<button className="new" onClick={()=>setPage(p=>p+1)}>{tr('Показать ещё')} · VK</button>}
++ {vkArea&&!recent&&!busy&&!end&&rows.length<=limit&&!isLink(q)&&<button className="new" onClick={()=>{more(limit+20);setPage(p=>p+1)}}>{tr('Показать ещё')} · VK</button>}
+  {rows.length>limit&&<button className="new" onClick={()=>more(limit+24)}>{tr("Показать ещё")}</button>}
+  {channel?<footer><button className={!recent?'active':''} onClick={()=>{setPage(0);type('');toggle(false);mark('Все')}}><Home size={21}/>{tr("Главная")}</button><button onClick={()=>open('По ссылке')}><Link2 size={21}/>{tr("По ссылке")}</button><button className={recent?'active':''} onClick={()=>{setPage(0);type('');mark('Все');toggle(true)}}><Clock3 size={21}/>{tr("История")}</button></footer>:<small>{tr("Открытые фильмы · ")}<a target="_blank" rel="noopener" href="https://studio.blender.org/films/">Blender Studio</a> · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY</a></small>}</>}
+  </div>
+diff --git a/app/find/route.ts b/app/find/route.ts
+index ef877d3..7d459a1 100644
+--- a/app/find/route.ts
++++ b/app/find/route.ts
+@@ -1,8 +1,9 @@
++import {vkEmbed,matchesVk,uniqueVk} from '../vkCatalog'
+ export async function GET(req:Request){
+  const query=new URL(req.url).searchParams.get('q')?.trim().slice(0,100)
+  if(!query)return Response.json([])
+  const platform=new URL(req.url).searchParams.get('platform')
+- if(platform==='vk')return vkSearch(query,Math.max(0,parseInt(new URL(req.url).searchParams.get('page')||'0')||0))
++ if(platform==='vk')return vkSearch(query,Math.min(4,Math.max(0,parseInt(new URL(req.url).searchParams.get('page')||'0')||0)))
+  if(platform==='Twitch'||platform==='Kick')return channels(platform,query)
+  try{
+  const res=await fetch('https://www.youtube.com/results?hl=ru&search_query='+encodeURIComponent(query),{headers:{'Accept-Language':'ru'},signal:AbortSignal.timeout(7500)})
+@@ -57,25 +58,31 @@ async function channels(platform:string,query:string){
+ }
+ 
+ async function vkSearch(query:string,page:number){
+- const rows=new Map<string,string[]>()
+- const term=encodeURIComponent(query.replace(/[^\p{L}\p{N} _-]/gu,' '))
+- const add=(url:string,title:string)=>{
+- const m=url.match(/(?:vkvideo\.ru|vk\.com|vk\.ru|vkvideo\.com)\/(?:video|clip)(-?\d+)_(\d+)/i)
+- if(!m)return
+- const id=m[1]+'_'+m[2]
+- const label=title.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').trim()
+- if(!rows.has(id)||label)rows.set(id,['https://vkvideo.ru/video_ext.php?oid='+m[1]+'&id='+m[2]+'&js_api=1',label||query+' · '+id,'VK Видео',''])
+- }
+- const q='site%3Avkvideo.ru%20'+term
+- const urls=['https://www.bing.com/search?format=rss&first='+(page*10+1)+'&q='+q,'https://html.duckduckgo.com/html/?q='+q+'&s='+page*30]
+- urls.push('https://www.bing.com/search?format=rss&first='+(page*10+1)+'&q=site%3Avk.com%2Fvideo%20'+term)
+- if(!page)urls.push('https://vkvideo.ru/?q='+term)
+- await Promise.allSettled(urls.map(async url=>{
+- const r=await fetch(url,{signal:AbortSignal.timeout(5200)})
+- if(!r.ok)return
+- const html=(await r.text()).replace(/%3A/gi,':').replace(/%2F/gi,'/').replace(/\\\//g,'/')
+- for(const item of html.matchAll(/<item>([\s\S]*?)<\/item>/gi))add(item[1].match(/<link>(.*?)<\/link>/)?.[1]||'',item[1].match(/<title>(.*?)<\/title>/)?.[1]||'')
+- for(const a of html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi))add(a[1].startsWith('/')&&url.startsWith('https://vkvideo.ru')?'https://vkvideo.ru'+a[1]:a[1],a[2].slice(0,320))
++ const clean=query.replace(/[^\p{L}\p{N} _-]/gu,' ').replace(/\s+/gu,' ').trim()
++ if(clean.length<2)return Response.json([],{headers:{'X-VK-Search-Status':'empty','X-VK-Has-More':'0','Cache-Control':'public,max-age=60'}})
++ const q=(site:string)=>'https://www.bing.com/search?format=rss&first='+(page*10+1)+'&q='+encodeURIComponent(site+' '+clean)
++ let answered=false
++ const rows=await Promise.all([q('site:vkvideo.ru'),q('site:vk.com/video')].map(async url=>{
++  const found:string[][]=[]
++  try{
++   const r=await fetch(url,{headers:{Accept:'application/rss+xml, application/xml'},redirect:'error',signal:AbortSignal.timeout(3800)})
++   if(!r.ok||!r.body||Number(r.headers.get('content-length'))>180000){void r.body?.cancel().catch(()=>{});return found}
++   const reader=r.body.getReader(), decoder=new TextDecoder()
++   let bytes=0,html=''
++   try{while(true){const {done,value}=await reader.read();if(done){html+=decoder.decode();break}bytes+=value.length;if(bytes>180000){void reader.cancel().catch(()=>{});return found}html+=decoder.decode(value,{stream:true})}}finally{reader.releaseLock()}
++   if(!/<rss[\s>]/i.test(html))return found
++   answered=true
++   for(const item of html.matchAll(/<item>([\s\S]*?)<\/item>/gi)){
++    const link=item[1].match(/<link>([\s\S]*?)<\/link>/i)?.[1]?.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').trim()||''
++    const video=/^https?:\/\//i.test(link)?vkEmbed(link):''
++    const title=item[1].match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^<>]*>/g,' ').replace(/&(?:amp|nbsp);/gi,' ').replace(/&quot;/gi,'"').replace(/[\p{Cc}\p{Cf}]/gu,' ').replace(/\s+/gu,' ').trim().slice(0,140)||''
++    const row=[video,title,'VK Видео','']
++    if(video&&title&&matchesVk(row,clean))found.push(row)
++    if(found.length>=12)break
++   }
++  }catch{ /* The local catalog is available even if the public index fails. */ }
++  return found
+  }))
+- return Response.json([...rows.values()],{headers:{'Cache-Control':'public,max-age=180'}})
++ const result=uniqueVk(rows.flat()).slice(0,20)
++ return Response.json(result,{headers:{'Cache-Control':'public,max-age='+(result.length?'180':'45'),'X-VK-Search-Status':result.length?'indexed':answered?'empty':'offline','X-VK-Has-More':result.length>=6&&page<4?'1':'0'}})
+ }
+diff --git a/app/globals.css b/app/globals.css
+index 49ec99a..dd3cf72 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -665,3 +665,4 @@ article .channelBox input{background:none;border:0;outline:none;padding:14px 0;m
+ .roomSourcesReturn{position:relative;display:flex;justify-content:center;align-items:center;padding:9px 16px max(9px,env(safe-area-inset-bottom));background:#0d162a;border-top:1px solid #d6e7ff29}
+ .roomSourcesReturn button{width:min(100%,372px);min-height:44px;justify-content:center;padding:8px 14px;border:1px solid #d6c6ff6b;border-radius:12px;background:#302652;color:#faf7ff;font-weight:650}
+ .roomSourcesReturn button:focus-visible{outline:2px solid #e4d8ff;outline-offset:2px}
++.queueEndNotice{margin:0 0 12px;padding:12px 14px;border:1px solid #d6c6ff6b;border-radius:12px;background:#302652;color:#faf7ff;font-size:.95rem;line-height:1.45}
+diff --git a/app/lobby.tsx b/app/lobby.tsx
+index 3d49b36..0b6d146 100644
+--- a/app/lobby.tsx
++++ b/app/lobby.tsx
+@@ -74,7 +74,7 @@ export function Sources({share,files,openLink,open,query,lobby,listed,toggle,roo
+  {lobby&&<><div className="roomMode">{['Публичная','Приватная'].map((t,i)=><button key={t} aria-pressed={listed===!i} onClick={()=>toggle(!i)}>{i?<LockKeyhole size={17}/>:<Globe size={17}/>}{tr(t)}</button>)}</div><p>{listed?tr('Комната и чат доступны всем в лобби.'):tr('Только для приглашённых аккаунтов. Выберите друзей в комнате через «Пригласить».')}</p></>}
+  {share&&<button type="button" className="fileBrowse" onClick={share}><ScreenShare size={22}/>{tr('Демонстрация экрана')}</button>}
+  {!q&&files&&<button className="fileBrowse" onClick={files}><FolderOpen size={22}/>{tr('Из галереи или файлов')}</button>}
+- <div className="providers">{entries.filter(([label])=>tr(label).toLowerCase().includes(q.toLowerCase())).map(([label,key,Icon])=><button key={key} onClick={()=>{query('');if(!roomQueue&&navigator.userAgent.includes('Kinosfera/')&&['YouTube','VK Видео'].includes(key)){location.assign(key==='YouTube'?'/pick-youtube':'/pick-vk');return}open(key)}}><Icon size={28}/>{key==='YouTube'?<b>You<span>Tube</span></b>:key==='VK Видео'?<b><span>VK</span> {tr("Видео")}</b>:<b>{tr(label)}</b>}</button>)}</div>
++ <div className="providers">{entries.filter(([label])=>tr(label).toLowerCase().includes(q.toLowerCase())).map(([label,key,Icon])=><button key={key} onClick={()=>{query('');if(!roomQueue&&navigator.userAgent.includes('Kinosfera/')&&key==='YouTube'){location.assign('/pick-youtube');return}open(key)}}><Icon size={28}/>{key==='YouTube'?<b>You<span>Tube</span></b>:key==='VK Видео'?<b><span>VK</span> {tr("Видео")}</b>:<b>{tr(label)}</b>}</button>)}</div>
+  {q&&<button className="websearch" onClick={searchSource}><Search/>{isLink(q)?tr('Добавить в комнату'):tr("Найти фильм «")+q+'»'}</button>}{roomQueue}</div>
+ }
+ export function VisitorProfile({person,back,previewPhoto}:{person:ProfilePerson;back:()=>void;previewPhoto?:string}){
+diff --git a/app/page.tsx b/app/page.tsx
+index a178567..55f919f 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -74,6 +74,8 @@ export default function Room(){
+  const queuePanel=useRef<HTMLDivElement>(null)
+  const sourceScroller=useRef<HTMLDivElement>(null)
+  const queueIntent=useRef(false)
++ const lastQueueEndRound=useRef(0)
++ const openedEndQueue=useRef(false)
+  const queueWrite=useRef(false)
+  const [ending,setEnding]=useState<string|null>(null)
+  const suggestions=useRef<any>({}),lookups=useRef(0)
+@@ -153,13 +155,13 @@ export default function Room(){
+  const message=rows.find(m=>m.id===notify)
+  if(!message)return
+  const preview=message.gif==null&&typeof message.body==='string'?message.body:undefined
+- a.pendingNotice={id:notify,sent:message.sent,preview}
++ a.pendingNotice={id:notify,sent:message.sent,preview,sender:message.name}
+  const deliver=()=>{
+   a.noticeTimer=undefined
+   const n=a.pendingNotice
+   a.pendingNotice=undefined
+   if(n&&Date.now()-n.sent<=60_000)
+-   void notifyBackgroundChat({kind:'room',room:a.room,id:n.id,preview:n.preview},()=>session.current===a&&!a.locked)
++   void notifyBackgroundChat({kind:'room',room:a.room,id:n.id,preview:n.preview,sender:n.sender},()=>session.current===a&&!a.locked)
+  }
+  if(mode==='fallback'){
+   // Keep the first deadline even during a burst.
+@@ -373,7 +375,7 @@ export default function Room(){
+  }
+  function control(pos:number,play:boolean,video=s.video,title=s.title,selection=false){
+  const a=session.current
+- if(!a.host||a.locked)return
++ if(!a.host||a.locked||a.finishing&&!selection)return
+  const position=Number.isFinite(pos)?Math.max(0,pos):0
+  const local=Date.now()
+  set((prev:any)=>({...prev,options:null,voteUntil:null,video,title,finished:0,position,playing:+play,
+@@ -403,7 +405,7 @@ export default function Room(){
+  if(meta?.pending&&!roomQueue.length){let timer:ReturnType<typeof setTimeout>|undefined;try{await Promise.race([meta.pending,new Promise<void>(resolve=>{timer=setTimeout(resolve,900)})])}finally{clearTimeout(timer)}}
+  if(session.current!==a||!a.host)return
+  const title=meta?.name||(old.title!==source(old.video)?old.title:'')
+- const result=await writePlayback('finish',{video:old.video,mediaRevision:old.mediaRevision,options:choices({video:old.video,title},films,meta?.rows||[])})
++ const result=await writePlayback('finish',{video:old.video,mediaRevision:old.mediaRevision,previewQueue:true,options:choices({video:old.video,title},films,meta?.rows||[])})
+  if(!result&&session.current===a)toast('Не удалось загрузить похожие видео. Попробуйте ещё раз.')
+  })().finally(()=>{a.finishing=false;setEnding(value=>value===old.video?null:value)})
+  }
+@@ -430,6 +432,21 @@ export default function Room(){
+  query('');open('Источники')
+  requestAnimationFrame(()=>queuePanel.current?.scrollIntoView({block:'start'}))
+  }
++ const queueEndRound=joined&&!lobby&&!locked&&roomQueue.length?s.finished:0
++ useEffect(()=>{
++  if(!queueEndRound){
++   if(openedEndQueue.current){
++    openedEndQueue.current=false
++    open(current=>current==='Источники'?'':current)
++   }
++   if(!s.finished)lastQueueEndRound.current=0
++   return
++  }
++  if(lastQueueEndRound.current===queueEndRound)return
++  lastQueueEndRound.current=queueEndRound
++  openedEndQueue.current=true
++  showQueue()
++ },[queueEndRound,s.finished])
+  useEffect(()=>{
+  if(modal!=='Источники'||!queueIntent.current)return
+  queueIntent.current=false
+@@ -624,7 +641,8 @@ export default function Room(){
+  </div><div className="menuView" onClickCapture={e=>{if((e.target as Element).closest("button"))tools.current?.close()}}><Mini host={host} key={s.video+!!s.finished} s={s}/></div></div></dialog></>
+  function catalog(){queueIntent.current=false;query('');open('Источники')}
+  const queuePanelMarkup=joined&&!lobby?<div ref={queuePanel} tabIndex={-1} className="roomQueuePanelAnchor">
+-  <RoomVideoQueue id="room-voting-queue" items={roomQueue} host={host} nextId={roomQueue[0]?.id} pendingId={queuePending}
++  {queueEndRound>0&&<p className="queueEndNotice" role="status">{en?'Video ended. The highest-ranked choice is first; the host starts the next video.':'Видео закончилось. Ролик с наибольшим числом голосов первый; следующее видео запускает ведущий.'}</p>}
++ <RoomVideoQueue id="room-voting-queue" items={roomQueue} host={host} nextId={roomQueue[0]?.id} pendingId={queuePending}
+    onVote={id=>{const row=roomQueue.find(i=>i.id===id);if(row)void editQueue('queueVote',{queueId:Number(id),vote:!row.voted},id)}}
+    onPlay={id=>void editQueue('queuePlay',{queueId:Number(id)},id).then(state=>{if(state)open('')})}
+    onRemove={id=>void editQueue('queueRemove',{queueId:Number(id)},id)}
+@@ -638,8 +656,8 @@ export default function Room(){
+  <button className="profile" onClick={()=>open('Ваш профиль')}><span className="profileFace"><Avatar photo={photo} name={name}/>{host&&<OwnerBadge/>}</span><strong>{name}</strong><ChevronDown size={17}/></button></nav></header>
+  <main><div ref={layout} className={'layout '+(hide?'wide':'')}><section>
+  {joined&&<><Voice tools={menu} videoLevel={videoLevel??(talking&&!isEmbed(s.video)?35:100)} setVideoLevel={setVideoLevel} adjustable={!isEmbed(s.video)||['VK Видео','RUTUBE','Vimeo'].includes(source(s.video))} ignored={ignored} manage={manage} silenced={silenced} onActive={setTalking} playing={!!s.playing} speakers={speakers} photo={photo} a={session.current} listed={!!s.listed} request={request}/>{s.finished&&roomQueue.length?<div className="screen queueWaiting"><div>
+- <small>{en?'Next in the queue':'Далее в очереди'}</small><strong>{roomQueue[0].title}</strong>
+- {host?<button disabled={!!queuePending} onClick={()=>void editQueue('queuePlay',{queueId:Number(roomQueue[0].id)},roomQueue[0].id)}><Play size={18}/>{en?'Play next':'Включить'}</button>:<button onClick={showQueue}>{en?'Open the queue':'Открыть очередь'}</button>}
++ <small>{en?'Video ended':'Видео закончилось'}</small><strong>{roomQueue[0].title}</strong>
++ <button onClick={showQueue}>{en?'Open the queue':'Открыть очередь'}</button>
+  </div></div>:s.finished?<NextVideos key={s.finished} request={playerRequest} votes={votes} s={s} host={host} control={control}/>:ending===s.video?<div className="screen nextPending"><p className="nextLoading" role="status">{tr('Подбираем похожие видео…')}</p></div>:pageLink(s.video)?<WebPage key={s.video} url={s.video} host={host} share={share}/>:sharing?<Cast local={local.current?.video===s.video?local.current:null} level={videoLevel} key={s.video} a={session.current} host={host} video={s.video} stream={stream.current} stop={finish}/>:channel?<div className="screen"><iframe title={s.title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen src={s.video.includes('twitch.tv/')?'https://player.twitch.tv/?channel='+s.video.split('/').pop()+'&parent='+location.hostname+'&autoplay=true':'https://player.kick.com/'+s.video.split('/').pop()}/></div>:<DesktopPip key={s.video+':'+(s.mediaRevision||0)}>{isEmbed(s.video)?<External videoLevel={videoLevel} finish={finish} host={host} key={s.video+host} s={s} control={control}/>:<Player related={related} share={share} alternatives={()=>{query(s.title||'');open('YouTube')}} videoLevel={videoLevel} setVideoLevel={setVideoLevel} talking={talking} finish={finish} host={host} key={s.video+host} state={s} film={film} control={control} online={online}/>}</DesktopPip>}</>}
+  <div className="info row"><div><h1>{s.title}</h1><small>{film?'Blender Studio  •  '+film[4]:source(s.video)}</small></div>
+  {joined&&<RoomQueueShortcut targetId="room-voting-queue" className="roomQueueShortcut" count={roomQueue.length} onClick={showQueue}/>}
+diff --git a/app/privateRequest.ts b/app/privateRequest.ts
+new file mode 100644
+index 0000000..668ab11
+--- /dev/null
++++ b/app/privateRequest.ts
+@@ -0,0 +1,47 @@
++import {legacyOrigin,publicOrigin} from './domain.ts'
++
++const ingress=new Set([legacyOrigin,publicOrigin,'https://kino-access-production.up.railway.app'])
++export const privateHeaders={
++ 'Cache-Control':'private, no-store',
++ 'Vary':'Cookie',
++ 'Cross-Origin-Resource-Policy':'same-origin',
++ 'X-Content-Type-Options':'nosniff',
++} as const
++
++// Missing metadata is tolerated only for legacy same-origin WebViews and
++// native requests. JSON-only writes still require a CORS preflight in browsers.
++export function privateRequestAllowed(req:Request,write=false){
++ const site=req.headers.get('sec-fetch-site')
++ if(site==='cross-site')return false
++ const origin=req.headers.get('origin')
++ if(origin===null)return !(write&&site&&site!=='same-origin')
++ const target=new URL(req.url).origin
++ return origin===target||((!site||site==='same-origin')&&ingress.has(origin)&&ingress.has(target))
++}
++
++export async function boundedJsonRecord(req:Request,limit:number):Promise<
++ {value:Record<string,unknown>}|{status:400|413}>{
++ const length=req.headers.get('content-length')
++ if(length!==null&&(!/^\d+$/.test(length)||!Number.isSafeInteger(Number(length))))return {status:400}
++ if(length!==null&&Number(length)>limit)return {status:413}
++ if(!req.body)return {status:400}
++ const reader=req.body.getReader(),bytes=new Uint8Array(limit)
++ let used=0
++ try{
++  for(;;){
++   const {done,value}=await reader.read()
++   if(done)break
++   if(used+value.byteLength>limit){
++    void reader.cancel().catch(()=>{})
++    return {status:413}
++   }
++   bytes.set(value,used)
++   used+=value.byteLength
++  }
++  if(length!==null&&Number(length)!==used)return {status:400}
++  const parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,used)))
++  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return {status:400}
++  return {value:parsed}
++ }catch{return {status:400}}
++ finally{reader.releaseLock()}
++}
+diff --git a/app/room-push.ts b/app/room-push.ts
+index 6d803b5..d70a4f7 100644
+--- a/app/room-push.ts
++++ b/app/room-push.ts
+@@ -1,3 +1,4 @@
++import {roomSenderTitle} from './roomNotificationModel.ts'
+ // Server only. Web Push: RFC 8291 (one aes128gcm record), RFC 8292 (VAPID).
+ // No dependency on Node.js, Buffer, notification vendors' SDKs or client text.
+ type Credentials = {VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_KEY?: string; VAPID_SUBJECT?: string}
+@@ -238,8 +239,14 @@ export async function sendRoomPush(db: D1Database, env: Credentials, sender: Sco
+     RETURNING endpoint,p256dh,auth,lang,preview,last_message`)
+     .bind(sent,room,sent,sent,sent,id).all<Target>()
+   if (!rows.results.length) return
+-  // Only read a single explicitly requested message per target; never its author,
+-  // reply, attachments or history. Generic notifications never even read text.
++  // Use only the nickname shown in the room, not the account's login. Body
++  // is a separate opt-in; its value is not read for other target messages.
++  const senderIds = [...new Set(rows.results.map(t=>t.last_message))]
++  const names = new Map<number,string>()
++  const authors = await db.prepare(`SELECT id,name FROM messages
++    WHERE room=? AND id IN (${senderIds.map(() => '?').join(',')})`).bind(room,...senderIds)
++    .all<{id:number;name:string}>()
++  for (const msg of authors.results) names.set(msg.id,roomSenderTitle(msg.name))
+   const ids = [...new Set(rows.results.filter(t=>t.preview===1).map(t=>t.last_message))]
+   const previews = new Map<number,string | undefined>()
+   if (ids.length) {
+@@ -256,7 +263,7 @@ export async function sendRoomPush(db: D1Database, env: Credentials, sender: Sco
+     const origin = audience(target.endpoint)
+     if (!origin) return
+     const preview = target.preview===1 ? previews.get(target.last_message) : undefined
+-    const payload = JSON.stringify({type: 'room-chat', room, id:target.last_message, lang:target.lang, preview})
++    const payload = JSON.stringify({type: 'room-chat', room, id:target.last_message, lang:target.lang, sender:names.get(target.last_message)||undefined, preview})
+     const [body, authorization] = await Promise.all([encrypted(target, payload), authorize(origin)])
+     const result = await fetch(target.endpoint, {
+       method: 'POST', body, redirect: 'manual', signal: AbortSignal.timeout(4500),
+diff --git a/app/roomNotificationModel.ts b/app/roomNotificationModel.ts
+index 0442f89..57c7dbd 100644
+--- a/app/roomNotificationModel.ts
++++ b/app/roomNotificationModel.ts
+@@ -7,7 +7,15 @@ export function roomChatPollDelay(hidden:boolean,notify:boolean,socketReady:bool
+  return hidden?(notify?5000:null):socketReady?1800:140
+ }
+ 
+-export const roomPushGraceMs=4300
++// Do not make a minimized desktop wait through a full Push batching cycle.
++export const roomPushGraceMs=1600
++export function roomSenderTitle(input:unknown) {
++ if(typeof input!=='string')return ''
++ const clean=input.slice(0,128).replace(/[\p{Cc}\p{Cf}]/gu,' ').replace(/\s+/gu,' ').trim()
++ if(/https?:\/\/|(?:invite|pass|room|token)(?:\s*=|%3d)|[a-f0-9]{24,}/i.test(clean))return ''
++ return Array.from(clean).slice(0,32).join('')
++}
++
+ export function roomNoticeMode(pushArmed:boolean,userAgent:string){
+  if(!pushArmed)return 'local'
+  // Only relax Push-first behavior for the desktop Chromium launcher/browser.
+diff --git a/app/vkCatalog.ts b/app/vkCatalog.ts
+new file mode 100644
+index 0000000..59037d9
+--- /dev/null
++++ b/app/vkCatalog.ts
+@@ -0,0 +1,26 @@
++export type VkRow=string[]
++const host=/^(?:(?:www|m)\.)?(?:vkvideo\.ru|vkvideo\.com|vk\.com|vk\.ru)$/i
++export function vkEmbed(value:string){
++ try{
++  const u=new URL(value.replace(/&amp;/gi,'&'),'https://vkvideo.ru')
++  if(!['https:','http:'].includes(u.protocol)||!host.test(u.hostname)||u.username||u.password||u.port)return ''
++  const match=u.pathname.match(/^\/(?:video|clip)(-?\d{1,15})_(\d{1,15})\/?$/i)??u.searchParams.get('z')?.match(/^(?:video|clip)(-?\d{1,15})_(\d{1,15})(?:\/|$)/i)
++  const oid=match?.[1]??(u.pathname==='/video_ext.php'?u.searchParams.get('oid'):null)
++  const vid=match?.[2]??(u.pathname==='/video_ext.php'?u.searchParams.get('id'):null)
++  return oid&&vid&&/^-?\d{1,15}$/.test(oid)&&/^\d{1,15}$/.test(vid)?'https://vkvideo.ru/video_ext.php?oid='+oid+'&id='+vid+'&js_api=1':''
++ }catch{return ''}
++}
++const words=(s:string)=>s.toLowerCase().replaceAll('ё','е').match(/[\p{L}\p{N}]+/gu)??[]
++export function matchesVk(row:VkRow,query:string){
++ const queryWords=words(query).slice(0,12), fields=words([row[1],row[2],row[5]].filter(Boolean).join(' '))
++ return queryWords.every(q=>fields.some(w=>w===q||(q.length>=3&&w.startsWith(q))))
++}
++export function uniqueVk(rows:readonly VkRow[]){
++ const seen=new Set<string>()
++ return rows.flatMap(row=>{const key=typeof row?.[0]==='string'?vkEmbed(row[0]):'';if(!key||typeof row[1]!=='string'||!row[1].trim()||seen.has(key))return [];seen.add(key);return [[key,...row.slice(1)]]})
++}
++export function buildVkCatalog(legacy:readonly VkRow[],pages:Record<string,readonly {id:string;provider:string;creator:string;ru:string;en:string;year?:number;seconds?:number;artwork?:string}[]|undefined>){
++ const duration=(n:number|undefined)=>!n?'':n>=3600?Math.floor(n/3600)+':'+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0'):Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
++ const official=Object.values(pages).flatMap(rows=>(rows??[]).filter(row=>row.provider==='vk'&&row.creator==='Мосфильм').map(row=>[row.id,row.ru,row.creator,duration(row.seconds),row.artwork??'',[row.year,row.en!==row.ru?row.en:''].filter(Boolean).join(' · ')]))
++ return uniqueVk([...official,...legacy.filter(row=>vkEmbed(row[0]).includes('oid=-20286388&')).map(row=>[row[0],row[1],'Мосфильм',...row.slice(3)])])
++}
+diff --git a/public/downloads.html b/public/downloads.html
+index cdb8903..33811ca 100644
+--- a/public/downloads.html
++++ b/public/downloads.html
+@@ -2,27 +2,29 @@
+ <html lang="ru"><head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Скачать Maidensoul для Android, Windows и Linux</title>
+-<meta name="description" content="Maidensoul 22: Android APK, Windows EXE, Linux AppImage и веб-версия.">
++<meta name="description" content="Maidensoul: веб-версия и официальные файлы 22 для Android, Windows и Linux.">
+ <link rel="icon" href="./logo.svg">
+ <style>
+ *{box-sizing:border-box}body{margin:0;color:#f5f4ff;background:radial-gradient(ellipse at 75% -30%,#443077,transparent 58%),#0c0c14;font:16px/1.5 system-ui,sans-serif;min-height:100vh}main{width:min(94%,990px);margin:auto;padding:28px 8px 60px}nav,section,footer{display:flex;align-items:center;gap:14px}nav{font-weight:750;font-size:21px}nav img{border-radius:11px}nav a{margin-left:auto;font-size:15px}a{color:#d2c1ff;text-underline-offset:4px}h1{font-size:clamp(34px,6.6vw,65px);line-height:1.04;letter-spacing:-.05em;margin:20px 0 16px}p,small,footer,li{color:#c3bed2}header{margin:7vh 0 34px;text-align:center}header p{font-size:18px;max-width:560px;margin:0 auto 22px}.primary{background:#b49aff;color:#160f29;padding:11px 15px;display:inline-block;font-weight:700;border-radius:12px;text-decoration:none;text-align:center;min-height:44px}.web{background:white}a:hover{filter:brightness(1.12)}a:focus-visible,summary:focus-visible{outline:2px solid #6beede;outline-offset:4px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}article{padding:21px;background:#1b1929;border:1px solid #39344e;border-radius:18px;min-width:0;display:flex;flex-direction:column}article h2{font-size:23px;margin:5px 0 0}article p{margin:8px 0 18px}.file{margin-top:auto}.sub{display:block;margin:10px 0 0;font-size:14px;text-align:center}.tag{font-size:13px;font-weight:650;color:#d5c6fd;letter-spacing:.015em}details{margin-top:12px;padding:12px 15px;border:1px solid #39344e;border-radius:12px;background:#191724}summary{cursor:pointer;font-weight:650}details p,details ul{margin-bottom:0}footer{margin-top:25px;flex-wrap:wrap;font-size:14px}code{overflow-wrap:anywhere}pre{padding:10px;background:#101018;border-radius:8px;overflow:auto}hr{border:0;border-top:1px solid #39344e;margin:28px 0}@media(max-width:680px){.cards{grid-template-columns:1fr}header{margin:36px 0 23px}article{padding:16px}article p{margin-bottom:13px}}
+ </style></head>
+ <body><main>
+ <nav><img src="./kino-app-192.png" width="38" height="38" alt="">Maidensoul<a href="https://github.com/maidenchaos/kinosfera">GitHub</a></nav>
+-<header><small class="tag">Выпуск 22 · Android, Windows и Linux</small><h1>Скачать Maidensoul 22</h1><p>Смотрите видео вместе, общайтесь в чате и делитесь экраном. На компьютере можно открыть Maidensoul прямо в браузере.</p><a class="primary web" href="https://kinosfera.maidenchaos.workers.dev/">Открыть веб-версию</a></header>
++<header><small class="tag">Пакеты 22 · актуальная веб-версия</small><h1>Скачать Maidensoul 22</h1><p>Смотрите видео вместе, общайтесь в чате и делитесь экраном. На компьютере можно открыть Maidensoul прямо в браузере.</p><a class="primary web" href="https://kinosfera.maidenchaos.workers.dev/">Открыть веб-версию</a></header>
+ <section class="cards" aria-label="Загрузки">
+ <article><span class="tag">Maidensoul 22 · Android 7+</span><h2>Android</h2><p>Выбирайте MP3 прямо в приложении: «Профиль → Настройки → Музыкальный альбом». Maidensoul 22 устанавливается рядом со старым Connect 21. Войдите в прежний аккаунт, чтобы открыть те же комнаты, баннер и музыку.</p><a class="primary file" href="./packages/Maidensoul-22.apk" download>Скачать APK 22</a><a class="sub" href="./packages/Maidensoul-22.zip" download>Скачать APK 22 в ZIP</a></article>
+-<article><span class="tag">22.0.0 · Windows 10 и 11 · x64</span><h2>Windows</h2><p>Переносимый EXE открывает Maidensoul через установленный браузер. Чтобы обновить лаунчер, замените прежнюю копию этим файлом.</p><a class="primary file" href="./packages/Maidensoul-22.0.0.exe" download>Скачать EXE 22</a></article>
++<article><span class="tag">22.0.0 · Windows 10 и 11 · x64</span><h2>Windows</h2><p>Переносимый EXE открывает Maidensoul через установленный браузер. Если у вас уже есть версия 22, для обновления сайта её не нужно скачивать заново.</p><a class="primary file" href="./packages/Maidensoul-22.0.0.exe" download>Скачать EXE 22</a></article>
+ <article><span class="tag">22.0.0 · Linux · x86-64</span><h2>Linux</h2><p>AppImage открывает актуальную веб-версию. Разрешите файлу выполняться в свойствах или используйте команды ниже.</p><a class="primary file" href="./packages/Maidensoul-22.0.0.AppImage" download>Скачать AppImage 22</a></article>
+ </section>
++<p>Если прямая загрузка недоступна, воспользуйтесь <a href="https://github.com/maidenchaos/kinosfera/releases/tag/v22.0.0">зеркалом выпуска 22 на GitHub</a>.</p>
+ <hr>
++<details open><summary>Новое в Maidensoul</summary><ul><li>Когда текущее видео заканчивается, комната показывает общую очередь. Ведущий может запустить следующее видео из списка.</li><li>У VK Видео есть подборка и поиск внутри Maidensoul. Доступность отдельных роликов зависит от VK.</li><li>Обновление сайта доступно и в установленных приложениях Maidensoul 22. Если окно уже открыто, перезапустите приложение или обновите страницу.</li><li>В поддерживаемых браузерах тихие уведомления чата показывают ник отправителя. Текст сообщения можно включить отдельно.</li></ul></details>
+ <details open><summary>Что в выпуске 22</summary><ul><li>Новое имя ярлыка: Maidensoul. MP3 можно выбрать из файлов телефона.</li><li>Для Windows и Linux доступны лаунчеры 22.0.0. В них открывается текущая веб-версия, которая обновляется отдельно.</li></ul></details>
+ <details><summary>Что нового в веб-версии</summary><ul><li>Новое название: Maidensoul. Аккаунты, настройки и ссылки на комнаты остаются прежними.</li><li>Тихие уведомления о сообщениях в комнате, когда окно в фоне. Показ текста включается отдельно: он может быть виден на экране блокировки.</li><li>Чат прокручивается к новым сообщениям сам. Пауза синхронизируется по фактической позиции ведущего.</li><li>Демонстрация на ПК: 30 FPS по умолчанию, режим до 60 FPS в настройках комнаты. Фактическая частота зависит от источника, компьютера и сети.</li></ul></details>
+ <details><summary>Как включить уведомления</summary><p>На ПК и в Chrome на Android откройте комнату: <strong>Настройки комнаты → Тихие уведомления чата</strong>. Разрешите уведомления в браузере; при желании отдельно включите «Показывать текст сообщения». На iPhone откройте сайт в Safari и добавьте его на экран «Домой». В Android APK системных уведомлений чата пока нет.</p></details>
+ <details><summary>Запуск AppImage и проверка файлов</summary><pre><code>chmod +x Maidensoul-22.0.0.AppImage
+-./Maidensoul-22.0.0.AppImage</code></pre><p>Если FUSE недоступен: <code>./Maidensoul-22.0.0.AppImage --appimage-extract-and-run</code>. Windows- и Linux-лаунчеры не имеют подписи издателя. Сверьте скачанный файл с <a href="./packages/SHA256SUMS">контрольными суммами SHA‑256</a>.</p></details>
++./Maidensoul-22.0.0.AppImage</code></pre><p>Если FUSE недоступен: <code>./Maidensoul-22.0.0.AppImage --appimage-extract-and-run</code>. Windows- и Linux-лаунчеры не имеют подписи издателя. Сверьте скачанный файл с <a href="https://github.com/maidenchaos/kinosfera/releases/download/v22.0.0/SHA256SUMS">SHA‑256 Android</a> · <a href="https://github.com/maidenchaos/kinosfera/releases/download/v22.0.0/SHA256SUMS-desktop">SHA‑256 Windows и Linux</a>.</p></details>
+ <details><summary>Предыдущие лаунчеры для ПК</summary><p>Maidensoul 18.0.1: <a href="./packages/Maidensoul.exe" download>Windows EXE</a> · <a href="./packages/Maidensoul.AppImage" download>Linux AppImage</a>.</p><p>Архивная версия 18.0.0: <a href="https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe">Windows EXE</a> · <a href="https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage">Linux AppImage</a>.</p></details>
+ <details><summary>Предыдущий выпуск для ПК</summary><p>Maidensoul 21.0.0: <a href="./packages/Maidensoul-21.0.0.exe" download>Windows EXE</a> · <a href="./packages/Maidensoul-21.0.0.AppImage" download>Linux AppImage</a>.</p></details>
+ <details><summary>Архив Android</summary><p>Если нужен предыдущий, отдельно доступен Connect 21: <a href="./packages/Kinosfera-Connect-21.apk" download>APK 21</a> · <a href="./packages/Kinosfera-Connect-21.zip" download>ZIP 21</a>.</p></details>
+-<footer><span>Для просмотра нужен интернет.</span><a href="./packages/SHA256SUMS">Контрольные суммы</a><a href="https://github.com/maidenchaos/kinosfera/releases">Архив релизов</a><a href="./privacy.html">Конфиденциальность</a></footer>
++<footer><span>Для просмотра нужен интернет.</span><a href="https://github.com/maidenchaos/kinosfera/releases/download/v22.0.0/SHA256SUMS">SHA‑256 Android</a> · <a href="https://github.com/maidenchaos/kinosfera/releases/download/v22.0.0/SHA256SUMS-desktop">SHA‑256 Windows и Linux</a><a href="https://github.com/maidenchaos/kinosfera/releases">Архив релизов</a><a href="./privacy.html">Конфиденциальность</a></footer>
+ </main></body></html>
+diff --git a/public/kino-chat-notifications.js b/public/kino-chat-notifications.js
+index dea4863..e3f4ad6 100644
+--- a/public/kino-chat-notifications.js
++++ b/public/kino-chat-notifications.js
+@@ -1,4 +1,4 @@
+-/* Only display generic chat notifications; no fetch interception or caching. */
++/* Display quiet chat notifications; no fetch interception or content caching. */
+ const here=self.location.origin
+ const desktopOrigin='https://kino-access-production.up.railway.app'
+ const roomPattern=/^[a-f0-9]{24}$/
+@@ -45,6 +45,12 @@ function plainPreview(input){
+  const chars=Array.from(clean)
+  return chars.length>160?chars.slice(0,159).join('')+'…':clean
+ }
++function senderTitle(input){
++ if(typeof input!=='string')return ''
++ const clean=input.slice(0,128).replace(/[\p{Cc}\p{Cf}]/gu,' ').replace(/\s+/gu,' ').trim()
++ if(/https?:\/\/|(?:invite|pass|room|token)(?:\s*=|%3d)|[a-f0-9]{24,}/i.test(clean))return ''
++ return Array.from(clean).slice(0,32).join('')
++}
+ async function previewAllowed(){
+  try{
+   const consent=await self.caches.open(consentCache)
+@@ -64,7 +70,7 @@ self.addEventListener('message',event=>{
+  // pickers). If it identifies a room, it must be the one sending the event.
+  const sourceRoom=source.searchParams.get('room')
+  if(target.kind==='room'&&sourceRoom!==null&&sourceRoom!==target.room){reply('ignored');return}
+- event.waitUntil(enqueue(target,event.data.lang,event.data.preview,false).then(reply,()=>reply('failed')))
++ event.waitUntil(enqueue(target,event.data.lang,event.data.preview,event.data.sender,false).then(reply,()=>reply('failed')))
+ })
+ 
+ self.addEventListener('push',event=>{
+@@ -72,16 +78,16 @@ self.addEventListener('push',event=>{
+  try{input=event.data?.json()}catch{return}
+  const target=dataFrom(input,true)
+  if(!target)return
+- event.waitUntil(enqueue(target,input.lang,input.preview,true))
++ event.waitUntil(enqueue(target,input.lang,input.preview,input.sender,true))
+ })
+ 
+-function enqueue(target,lang,preview,push){
+- const result=writes.then(()=>showChat(target,lang,preview,push))
++function enqueue(target,lang,preview,sender,push){
++ const result=writes.then(()=>showChat(target,lang,preview,sender,push))
+  // Keep succeeding notifications responsive after a rejected browser call.
+  writes=result.catch(()=>{})
+  return result
+ }
+-async function showChat(target,lang,preview,push){
++async function showChat(target,lang,preview,sender,push){
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true})
+  // A visible focused window of this exact room is already showing its chat.
+  // A different room, the lobby or a minimized window must not silence it.
+@@ -95,12 +101,16 @@ async function showChat(target,lang,preview,push){
+  const previous=newest.get(tag)
+  const stale=oldId(target.id,previous)||oldId(target.id,active?.data?.id)
+  if(stale&&!push)return 'duplicate'
++ sender=target.kind==='room'?senderTitle(sender):''
+  if(stale){
+   // Chrome expects a visible notification for background Push. Reuse the
+   // same quiet tag/data when a local notification already showed it; this
+   // replaces its existing card rather than creating a second alert.
+   const currentId=active?.data?.id??previous
+-  if(!active||String(target.id)!==String(currentId))preview=''
++  const same=!!active&&String(target.id)===String(currentId)
++  if(!same)preview=''
++  // Old server bundles may not send a nickname yet; retain the visible one.
++  if(!same||!sender)sender=active?.title==='Maidensoul'?'':senderTitle(active?.title)
+   target={...target,id:currentId}
+  }
+  const english=lang==='en'
+@@ -108,10 +118,10 @@ async function showChat(target,lang,preview,push){
+  const body=text&&await previewAllowed()?text:target.kind==='room'
+   ?english?'New message in a room.':'Новое сообщение в комнате.'
+   :english?'New private message.':'Новое личное сообщение.'
+- await self.registration.showNotification('Maidensoul',{
++ await self.registration.showNotification(sender||'Maidensoul',{
+   body,
+   silent:true,
+-  renotify:false,
++  renotify:!!active&&!stale,
+   tag,
+   icon:'/kino-app-192.png',
+   data:target,
+diff --git a/public/privacy-en.html b/public/privacy-en.html
+index 30ede98..bda2ee8 100644
+--- a/public/privacy-en.html
++++ b/public/privacy-en.html
+@@ -7,7 +7,7 @@
+ *{box-sizing:border-box}body{margin:0;background:#10101c;color:#deddea;font:17px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:780px;padding:40px 22px 74px;margin:auto}h1,h2{color:white;line-height:1.16;letter-spacing:-.03em}h1{font-size:clamp(23px,5.1vw,43px)}h2{font-size:23px;margin-top:38px}a{color:#c6afff;text-underline-offset:4px}small{color:#c0bbdc}aside{background:#242039;border-radius:20px;padding:20px}li{margin:12px 0}ul{padding-left:22px}strong{color:#fff}nav{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}nav b{color:#bd9cff}
+ </style></head>
+ <body><main><nav><b>▶ Maidensoul</b><a href="/privacy.html" lang="ru" hreflang="ru">Русский</a></nav>
+-<h1>Privacy policy</h1><small>16 December 2026</small>
++<h1>Privacy policy</h1><small>17 December 2026</small>
+ <p>This policy covers the official Maidensoul website, download page and Android, Windows and Linux apps. Independent installations of the open-source project are operated separately.</p>
+ <p>When you link a channel we use read-only access through YouTube API Services. We save the channel ID and name until you unlink it in Account and friends. The token is used for verification and is not stored in our database. Links expire in five minutes. You can also revoke access in <a href="https://myaccount.google.com/permissions">Google settings</a>. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+ <aside><strong>Controller: Хаос (Chaos)</strong><br>For data questions and account deletion, email <a href="mailto:ggg516096@gmail.com">ggg516096@gmail.com</a>.</aside>
+@@ -23,8 +23,9 @@
+ <h2>Direct messages</h2>
+ <p>Only accepted friends can message each other. The conversation is visible to both friends and separate from room chat. The server stores message text, usernames, timestamps, reply references and read status. Delivery uses a secure connection to Railway without end-to-end encryption.</p>
+ <p>Messages are visible for 24 hours. Older entries are removed on the next direct message send. Removing a friend deletes the shared conversation for both people. Delivery identifiers expire after 20 seconds without a refresh.</p>
++<h2>Service protection</h2><p>To limit excessive requests, we may temporarily use connection information. The search and catalog limits use a short-lived network identifier, kept in memory rather than saved to an account.</p>
+ <h2>Silent chat notifications</h2>
+-<p>If you enable notifications, your browser creates a delivery address and keys that are temporarily linked to your room session. Your browser’s push service receives an encrypted new-message signal. If text previews are enabled, it also contains a short excerpt from the new message. The author name and invite link are not included. You can turn notifications off in Maidensoul settings or revoke permission in your browser.</p>
++<p>If you enable notifications, your browser creates a delivery address and keys that are temporarily linked to your room session. Your browser’s push service receives an encrypted new-message signal. If text previews are enabled, it also contains a short excerpt from the new message. The sender’s room display name is included in the alert. Your operating system may show it on the lock screen; the invite link is not included. You can turn notifications off in Maidensoul settings or revoke permission in your browser.</p>
+ <h2>Voice and media</h2><p>When the host confirms screen sharing, room members including later arrivals can see the selected screen or window. A direct WebRTC connection can also carry source audio if the device provides it and the host permits audio capture. If a direct connection fails, the server relays encrypted frames. Only the latest encrypted frame per viewer is retained, replaced on update and removed on normal stop. Up to 100 video entries are kept on this device. You can delete them under Recent. Channel and video queries may be sent to Bing, DuckDuckGo, VK Video, IVR and Kick. The server temporarily stores connection details which may include network addresses. Opening live streams connects your browser to Twitch or Kick.</p>
+ <p>Voice chat uses the microphone. Audio travels via WebRTC or encrypted packets relayed by our server. Direct connections may reveal network addresses to peers and connectivity services such as Google STUN. Maidensoul does not make permanent recordings of calls. Participants may record audio themselves.</p>
+ <p>Android sessions can continue in the background. Leave voice chat or revoke microphone access in browser or device settings to stop sending audio. Photos and clips are uploaded when you tap Send. Room members who can see the message can open or save its attachment.</p>
+diff --git a/public/privacy.html b/public/privacy.html
+index 64b15aa..4a6d056 100644
+--- a/public/privacy.html
++++ b/public/privacy.html
+@@ -9,7 +9,7 @@
+ <body><main>
+ <nav><b>▶ Maidensoul</b><a href="#rights">Ваши права и связь</a><a href="/privacy-en.html" lang="en" hreflang="en">English</a></nav>
+ <h1>Политика конфиденциальности</h1>
+-<small>Редакция от 16 декабря 2026 года</small>
++<small>Редакция от 17 декабря 2026 года</small>
+ <p>Эта политика относится к официальному сайту Maidensoul, приложениям для Android, Windows и Linux и странице загрузок. Если вы пользуетесь независимой копией открытого проекта, узнайте у её владельца, как он обрабатывает данные.</p>
+ <p>При привязке канала YouTube мы используем доступ только для чтения через YouTube API Services. Сохраняем ID и название канала до отвязки в разделе «Аккаунт и друзья». Токен используется для проверки канала и не записывается в базу. Ссылка подтверждения действует 5 минут. Разрешение также можно отозвать в <a href="https://myaccount.google.com/permissions">настройках Google</a>. См. <a href="https://policies.google.com/privacy">политику Google</a>.</p>
+ <aside><strong>Оператор — Хаос</strong><br>По вопросам о данных и удалении аккаунта пишите на <a href="mailto:ggg516096@gmail.com">ggg516096@gmail.com</a>.</aside>
+@@ -28,8 +28,9 @@
+ <h2>Личные сообщения</h2>
+ <p>Писать друг другу могут друзья после принятия заявки. Личная переписка доступна двум собеседникам, в общий чат она не попадает. Сервер хранит текст, имена пользователей, время, связь с исходным сообщением и отметку о прочтении. Сквозного шифрования нет. Для быстрой доставки используется защищённое соединение с сервером Railway.</p>
+ <p>Сообщения доступны 24 часа. Старые записи удаляются при следующей отправке личного сообщения. Удаление из друзей удаляет переписку для обоих. Временные идентификаторы для доставки перестают использоваться через 20 секунд без обновления.</p>
++<h2>Защита сервиса</h2><p>Для ограничения чрезмерных запросов могут временно использоваться сведения о подключении. Ограничения поиска и каталогов используют кратковременный сетевой идентификатор: он хранится в памяти и не записывается в аккаунт.</p>
+ <h2>Тихие уведомления чата</h2>
+-<p>Если вы включили уведомления, браузер создаёт адрес и ключи доставки, которые временно связываются с вашим сеансом в комнате. Служба уведомлений браузера получает зашифрованный сигнал о новом сообщении. Если в настройках включён показ текста, сигнал также содержит короткий фрагмент нового сообщения. Имя автора и ссылка-приглашение в уведомление не передаются. Уведомления можно отключить в настройках Maidensoul или отозвать разрешение в браузере.</p>
++<p>Если вы включили уведомления, браузер создаёт адрес и ключи доставки, которые временно связываются с вашим сеансом в комнате. Служба уведомлений браузера получает зашифрованный сигнал о новом сообщении. Если в настройках включён показ текста, сигнал также содержит короткий фрагмент нового сообщения. Уведомление содержит отображаемый ник отправителя в комнате. Система может показать его на экране блокировки. Ссылка-приглашение не передаётся. Уведомления можно отключить в настройках Maidensoul или отозвать разрешение в браузере.</p>
+ <h2>Микрофон и медиа</h2><p>После подтверждения владельцем участники комнаты, в том числе присоединившиеся позже, могут видеть выбранный экран или окно. При прямой передаче WebRTC зрители могут слышать звук источника, если устройство его передаёт и владелец разрешил захват звука. Если прямой связи нет, сервер передаёт зашифрованные кадры. Для каждого зрителя сохраняется только последний такой кадр. Он заменяется при обновлении или удаляется при штатном завершении показа. История до 100 видео хранится в браузере или приложении на устройстве. Удалить записи можно во вкладке «Недавние». Запросы поиска каналов и видео могут отправляться Bing, DuckDuckGo, VK Видео, IVR и Kick. Сервер временно хранит параметры соединения, включая возможные сетевые адреса. При открытии эфиров браузер подключается к Twitch или Kick.</p>
+ <p>Микрофон нужен для голосового чата. Голос передаётся участникам через WebRTC или зашифрованными пакетами через сервер. При прямом соединении участникам и службам установления связи, включая Google STUN, могут стать известны сетевые адреса. Сервис не создаёт постоянную аудиозапись разговора. Другие участники могут записывать звук на своих устройствах.</p>
+ <p>На Android сеанс может продолжаться в фоне. Чтобы прекратить передачу звука, выйдите из голосового чата или отзовите разрешение микрофона в настройках устройства или браузера. Выбранные фото и видео отправляются на сервер только после нажатия «Отправить». Участники с доступом к сообщению могут открыть или сохранить вложение.</p>
+diff --git a/tests/chat-notifications.test.mjs b/tests/chat-notifications.test.mjs
+index c4b54d4..2b77de6 100644
+--- a/tests/chat-notifications.test.mjs
++++ b/tests/chat-notifications.test.mjs
+@@ -69,6 +69,7 @@ test('client requests permission only from enable action, reads real state, and
+   registered++
+   assert.equal(path,'/kino-chat-notifications.js')
+   assert.equal(options.scope,'/')
++  assert.equal(options.updateViaCache,'none')
+   return reg
+  }}})
+  try{
+@@ -84,7 +85,7 @@ test('client requests permission only from enable action, reads real state, and
+   doc.hasFocus=()=>false
+   assert.equal(await notifyBackgroundChat(fresh),true)
+   assert.equal(await notifyBackgroundChat(fresh),false)
+-  assert.deepEqual(events,[{type:'kino-chat-local',from:'kino-chat-v1',kind:'room',room,id:1,lang:'en'}])
++  assert.deepEqual(events,[{type:'kino-chat-local',from:'kino-chat-v1',kind:'room',room,id:1,lang:'en',sender:'secret person'}])
+   assert.equal(chatNotificationPreview(),false)
+   assert.equal(setChatNotificationPreview(true),true)
+   assert.equal(await notifyBackgroundChat({...fresh,id:2}),true)
+@@ -113,7 +114,7 @@ test('worker handles only valid same-origin local traffic and strict room push',
+  assert.equal(h.shown.length,0)
+  await h.trigger('push',push(3,{sender:'private author',body:'private message'}))
+  const [{title,options}]=h.shown
+- assert.equal(title,'Maidensoul')
++ assert.equal(title,'private author')
+  assert.equal(options.body,'New message in a room.')
+  assert.equal(options.silent,true)
+  assert.equal(options.renotify,false)
+@@ -177,17 +178,24 @@ test('fixed Railway app entry supports same-room delivery and focus without wide
+ 
+ test('local and Push paths keep a single silent card and suppress stale local siblings',async()=>{
+  const h=harness()
+- await h.trigger('message',local(20))
++ await h.trigger('message',local(20,{sender:'First sender'}))
+  await h.trigger('push',push(20))
+  await h.trigger('message',local(20))
+  await h.trigger('message',local(19))
+  assert.equal(h.notifications.size,1)
+  assert.equal(h.shown.length,2) // Browser-required Push replaces the quiet card.
+  assert.ok(h.shown.every(n=>n.options.silent&&n.options.renotify===false))
+- await h.trigger('push',push(18))
+- assert.equal(h.notifications.get('kino-chat-room-'+room).data.id,20)
+- await h.trigger('message',local(21))
+- assert.equal(h.notifications.get('kino-chat-room-'+room).data.id,21)
++ await h.trigger('push',push(18,{sender:'Old sender'}))
++ const tag='kino-chat-room-'+room
++ assert.equal(h.notifications.get(tag).data.id,20)
++ assert.equal(h.notifications.get(tag).title,'First sender')
++ await h.trigger('message',local(21,{sender:' Second\u202e sender '}))
++ assert.equal(h.notifications.get(tag).data.id,21)
++ assert.equal(h.notifications.get(tag).title,'Second sender')
++ assert.equal(h.notifications.get(tag).silent,true)
++ assert.equal(h.notifications.get(tag).renotify,true)
++ await h.trigger('push',push(22,{sender:'https://example.test/secret'}))
++ assert.equal(h.notifications.get(tag).title,'Maidensoul')
+ })
+ 
+ test('a late push required by the browser never restores dismissed preview text',async()=>{
+@@ -329,6 +337,7 @@ test('desktop fallback handles lost or rejected acknowledgments without leaking
+  const notice={kind:'room',room,id:1,sender:'secret person',preview:'secret preview'}
+  assert.equal(await notifyBackgroundChat(notice),true)
+  assert.equal(await notifyBackgroundChat(notice),false)
++ assert.equal(shown[0].title,'secret person')
+  assert.equal(shown[0].options.body,'Новое сообщение в комнате.')
+  assert.equal(shown[0].options.silent,true)
+  assert.equal(shown[0].options.renotify,false)
+diff --git a/tests/private-request.test.mjs b/tests/private-request.test.mjs
+new file mode 100644
+index 0000000..a5d5dfc
+--- /dev/null
++++ b/tests/private-request.test.mjs
+@@ -0,0 +1,33 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {boundedJsonRecord,privateHeaders,privateRequestAllowed} from '../app/privateRequest.ts'
++
++const canonical='https://kinosfera.maidenchaos.workers.dev'
++const railway='https://kino-access-production.up.railway.app'
++const legacy='https://kinosfera-8vm42.ambercouch32.chatgpt.site'
++
++test('private endpoints recognize fixed app front doors and reject foreign origins',()=>{
++ const req=(url,headers)=>new Request(url,{headers})
++ assert.equal(privateRequestAllowed(req(canonical,{'origin':canonical,'sec-fetch-site':'same-origin'}),true),true)
++ assert.equal(privateRequestAllowed(req(canonical,{'origin':railway,'sec-fetch-site':'same-origin'}),true),true)
++ assert.equal(privateRequestAllowed(req(canonical,{'origin':legacy}),true),true)
++ assert.equal(privateRequestAllowed(req(canonical,{}),true),true)
++ assert.equal(privateRequestAllowed(req(canonical,{'origin':railway,'sec-fetch-site':'cross-site'}),true),false)
++ assert.equal(privateRequestAllowed(req(canonical,{'origin':'null'}),true),false)
++ assert.equal(privateRequestAllowed(req(canonical,{'origin':'https://example.com','x-forwarded-host':'example.com'}),true),false)
++ assert.equal(privateRequestAllowed(req(canonical,{'sec-fetch-site':'same-site'}),true),false)
++ assert.equal(privateRequestAllowed(req(canonical,{'sec-fetch-site':'cross-site'})),false)
++ assert.match(privateHeaders['Cache-Control'],/private, no-store/)
++ assert.equal(privateHeaders['Cross-Origin-Resource-Policy'],'same-origin')
++})
++
++test('bounded JSON reader handles only records and caps the actual body',async()=>{
++ const body=(body,headers)=>new Request(canonical,{method:'POST',body,headers})
++ assert.deepEqual(await boundedJsonRecord(body('{"a":1}'),7),{value:{a:1}})
++ assert.deepEqual(await boundedJsonRecord(body('{}',{'Content-Length':'2'}),7),{value:{}})
++ assert.deepEqual(await boundedJsonRecord(body('{}',{'Content-Length':'3'}),7),{status:400})
++ assert.deepEqual(await boundedJsonRecord(body('{}',{'Content-Length':'88'}),7),{status:413})
++ assert.deepEqual(await boundedJsonRecord(body('{"a":11}'),7),{status:413})
++ for(const bad of ['[1]','null','','"hello"','{"a":'])assert.deepEqual(await boundedJsonRecord(body(bad),7),{status:400})
++ assert.deepEqual(await boundedJsonRecord(body(new Uint8Array([0xff])),7),{status:400})
++})
+diff --git a/tests/profile-editor.test.mjs b/tests/profile-editor.test.mjs
+index 7e4bcde..2c5ffc7 100644
+--- a/tests/profile-editor.test.mjs
++++ b/tests/profile-editor.test.mjs
+@@ -30,7 +30,7 @@ test('real account route changes only the signed-in display name and optional po
+   db.exec('BEGIN');try{const rows=await Promise.all(ops.map(op=>op.run()));db.exec('COMMIT');return rows}catch(e){db.exec('ROLLBACK');throw e}
+  }}
+  globalThis.__profileFixture={env:{DB:wrapper}}
+- const {POST}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'))
++ const {GET,POST}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'))
+  delete globalThis.__profileFixture
+  async function edit(fields,cookie=login,site='same-origin'){
+   return POST(new Request('https://worker.test/account',{method:'POST',headers:{'content-type':'application/json','sec-fetch-site':site,cookie:cookie?'__Host-kino='+cookie:''},body:JSON.stringify({action:'profileEdit',...fields})}))
+@@ -42,6 +42,23 @@ test('real account route changes only the signed-in display name and optional po
+  assert.equal(db.prepare("SELECT photo FROM portraits WHERE username='my_handle'").get().photo,portrait)
+  for(const attempt of [await edit({name:'',photo:''}),await edit({name:'No',photo:'/spring.jpg'}),await edit({name:'Anon'},'' )])assert.ok((await attempt.json()).error)
+  assert.equal((await edit({name:'Cross site'},login,'cross-site')).status,403)
++ const mutation=(body,headers={})=>POST(new Request('https://worker.test/account',{method:'POST',
++  headers:{'content-type':'application/json',cookie:'__Host-kino='+login,...headers},body}))
++ assert.equal((await mutation('[]')).status,400)
++ assert.equal((await mutation(JSON.stringify({action:'profileEdit',name:'Hidden'}),{origin:'https://unrelated.test'})).status,403)
++ assert.equal((await mutation(JSON.stringify({action:'profileEdit',name:'x'.repeat(192*1024)}))).status,413)
++ const {revision}=db.prepare('SELECT revision FROM portraits WHERE username=?').get('my_handle')
++ const avatar=(headers={})=>GET(new Request('https://worker.test/account?avatar='+revision,{headers}))
++ for(const headers of [{},{cookie:'__Host-kino='+login,'sec-fetch-site':'cross-site'}]){
++  const rejected=await avatar(headers)
++  assert.equal(rejected.status,404)
++  assert.equal(rejected.headers.get('cache-control'),'private, no-store')
++ }
++ const accepted=await avatar({cookie:'__Host-kino='+login,'sec-fetch-site':'same-origin'})
++ assert.equal(accepted.status,200)
++ assert.equal(accepted.headers.get('cache-control'),'private, no-store')
++ assert.equal(accepted.headers.get('cross-origin-resource-policy'),'same-origin')
++ assert.equal(accepted.headers.get('vary'),'Cookie')
+  assert.equal((await(await edit({name:'Новое имя',photo:''})).json()).ok,true)
+  assert.equal(db.prepare("SELECT photo FROM portraits WHERE username='my_handle'").get(),undefined)
+ })
+diff --git a/tests/room-push-api.test.mjs b/tests/room-push-api.test.mjs
+index 6b51bf8..3caed2e 100644
+--- a/tests/room-push-api.test.mjs
++++ b/tests/room-push-api.test.mjs
+@@ -138,7 +138,7 @@ test('queued delivery after commit, RFC 8291 decryption, RFC 8292 signature, no
+   assert.deepEqual(JSON.parse(raw(head)),{typ:'JWT',alg:'ES256'})
+   assert.deepEqual(JSON.parse(raw(body)),{sub:origin,aud:'https://fcm.googleapis.com',exp:now/1000+3600})
+   assert(verify('sha256',Buffer.from(head+'.'+body),{key:publicKey,dsaEncoding:'ieee-p1363'},raw(sig)))
+-  assert.deepEqual(decrypt(call),{type:'room-chat',room,id:answer.data.message.id,lang:'en'})
++  assert.deepEqual(decrypt(call),{type:'room-chat',room,id:answer.data.message.id,lang:'en',sender:answer.data.message.name})
+ })
+ 
+ test('only latest for a burst, preview opt-in and truncation, generic link and foreground cancellation',async t=>{
+@@ -148,7 +148,7 @@ test('only latest for a burst, preview opt-in and truncation, generic link and f
+   const last=await message('Latest  \n'+'Я'.repeat(200))
+   await flush()
+   assert.equal(calls.length,1)
+-  assert.deepEqual(decrypt(calls[0]),{type:'room-chat',room,id:last.data.message.id,lang:'ru',preview:'Latest '+'Я'.repeat(152)+'…'})
++  assert.deepEqual(decrypt(calls[0]),{type:'room-chat',room,id:last.data.message.id,lang:'ru',sender:last.data.message.name,preview:'Latest '+'Я'.repeat(152)+'…'})
+   at(200)
+   await message('https://example.test/')
+   await flush()
+diff --git a/tests/room-push-client.test.mjs b/tests/room-push-client.test.mjs
+index 6e26bff..ef7765a 100644
+--- a/tests/room-push-client.test.mjs
++++ b/tests/room-push-client.test.mjs
+@@ -26,7 +26,7 @@ test('acknowledged Push gets a bounded head start only on desktop Chromium',()=>
+  assert.equal(roomNoticeMode(true,safari),'push')
+  assert.equal(roomNoticeMode(true,android),'push')
+  assert.equal(roomNoticeMode(false,safari),'local')
+- assert.equal(roomPushGraceMs,4300)
++ assert.equal(roomPushGraceMs,1600)
+ })
+ 
+ test('only new, recent messages from someone else notify, across poll and socket',()=>{
+diff --git a/tests/room-queue-api.test.mjs b/tests/room-queue-api.test.mjs
+index 3044846..1082ae8 100644
+--- a/tests/room-queue-api.test.mjs
++++ b/tests/room-queue-api.test.mjs
+@@ -190,3 +190,33 @@ test('direct selection consumes only its matching pending entry; stale finish do
+  assert.equal(ended.data.state.video,yt1)
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM cast_access').get().n,0)
+ })
++
++test('current clients show the ranked queue after the movie, preserve votes and wait for the host',async t=>{
++ const {send,add,snapshot,advance}=await fixture(t)
++ const start=await snapshot()
++ await add(yt1,'First')
++ const second=(await add(yt2,'Second')).data.state.queue[1]
++ await send(guest,'queueVote',{queueId:second.id,vote:true})
++ advance(500)
++ const options=[[yt3,'Related','https://i.ytimg.com/vi/'+yt3+'/mqdefault.jpg']]
++ const finish={previewQueue:true,video:start.video,mediaRevision:start.mediaRevision,options}
++ const ended=(await send(host,'finish',finish)).data.state
++ assert.ok(ended.finished)
++ assert.equal(ended.playing,0)
++ assert.equal(ended.video,start.video)
++ assert.equal(ended.mediaRevision,start.mediaRevision+1)
++ assert.deepEqual(JSON.parse(ended.options),options)
++ assert.deepEqual(ended.queue.map(x=>[x.video,x.votes]),[[yt2,1],[yt1,0]])
++ assert.ok((await snapshot(guest)).queue[0].mine)
++ const replay=(await send(host,'finish',finish)).data.state
++ assert.equal(replay.finished,ended.finished)
++ assert.equal(replay.queue.length,2)
++ const stale=(await send(host,'control',{video:start.video,title:start.title,pos:20,play:true,mediaRevision:start.mediaRevision})).data.state
++ assert.equal(stale.finished,ended.finished)
++ assert.equal((await send(guest,'queuePlay',{queueId:second.id})).status,403)
++ const next=(await send(host,'queuePlay',{queueId:second.id})).data.state
++ assert.equal(next.video,yt2)
++ assert.equal(next.playing,1)
++ assert.equal(next.finished,0)
++ assert.deepEqual(next.queue.map(x=>x.video),[yt1])
++})
+diff --git a/tests/traffic-guard.test.mjs b/tests/traffic-guard.test.mjs
+new file mode 100644
+index 0000000..cf326bd
+--- /dev/null
++++ b/tests/traffic-guard.test.mjs
+@@ -0,0 +1,60 @@
++import assert from 'node:assert/strict'
++import test from 'node:test'
++import {createTrafficGuard} from '../worker/trafficGuard.ts'
++
++const get = (path, ip='', trusted=false, method='GET') => {
++ const req = new Request('https://maidensoul.example' + path, { method, headers: ip ? {'CF-Connecting-IP':ip} : {} })
++ if(trusted) Object.defineProperty(req,'cf',{value:{colo:'TEST'}})
++ return req
++}
++const okay = () => Response.json({ok:true})
++
++test('verified edge client shares a bounded search budget; other clients and normal room polls continue', async () => {
++ let time=1000
++ const guard=createTrafficGuard(()=>time)
++ const same=()=>get('/find?q=film','192.0.2.4',true)
++ for(let n=0;n<100;n++)assert.equal((await guard(same(),okay)).status,200)
++ const over=await guard(get('/web?q=film','192.0.2.4',true),()=>{throw Error('server work should not run')})
++ assert.equal(over.status,429)
++ assert.equal(over.headers.get('Retry-After'),'2')
++ assert.match(over.headers.get('Cache-Control'),/no-store/)
++ assert.equal((await guard(get('/find?q=film','192.0.2.5',true),okay)).status,200)
++ assert.equal((await guard(get('/api','192.0.2.4',true,'POST'),okay)).status,200)
++ time+=1000
++ assert.equal((await guard(same(),okay)).status,200)
++})
++
++test('unverified forwarded clients and known shared gateway do not receive per-IP budgets', async () => {
++ const guard=createTrafficGuard(()=>1000)
++ for(const [ip,trusted] of [['192.0.2.99',false],['2a06:98c0:3600::103',true]]){
++  for(let n=0;n<104;n++)assert.equal((await guard(get('/find?q=film',ip,trusted),okay)).status,200)
++ }
++})
++
++test('concurrency guard sheds public work early and releases slots on success or error', async () => {
++ const guard=createTrafficGuard()
++ let release
++ const held=new Promise(resolve=>{release=resolve})
++ const movies=Array.from({length:18},()=>guard(get('/api/movie-night?page=2'),()=>held.then(okay)))
++ const overloaded=await guard(get('/api/movie-night/?page=3'),()=>{throw Error('unexpected upstream')})
++ assert.equal(overloaded.status,429)
++ assert.equal((await guard(get('/api','','','POST'),okay)).status,200)
++ assert.equal((await guard(get('/find?q=film'),okay)).status,200)
++ release()
++ await Promise.all(movies)
++ await assert.rejects(guard(get('/api/movie-night'),()=>{throw Error('upstream failed')}),/upstream failed/)
++ assert.equal((await guard(get('/api/movie-night'),okay)).status,200)
++})
++
++test('profile upload concurrency is separate from room traffic and profile reads', async () => {
++ const guard=createTrafficGuard()
++ let release
++ const held=new Promise(resolve=>{release=resolve})
++ const uploads=Array.from({length:12},()=>guard(get('/api/profile-media?op=upload','','','POST'),()=>held.then(okay)))
++ try{
++  assert.equal((await guard(get('/api/profile-media?op=upload','','','POST'),()=>{throw Error('unexpected upstream')})).status,429)
++  assert.equal((await guard(get('/api/profile-media'),okay)).status,200)
++  assert.equal((await guard(get('/api','','','POST'),okay)).status,200)
++  assert.equal((await guard(get('/account','','','POST'),okay)).status,200)
++ }finally{release();await Promise.all(uploads)}
++})
+diff --git a/tests/vk-catalog.test.mjs b/tests/vk-catalog.test.mjs
+new file mode 100644
+index 0000000..16a1ed8
+--- /dev/null
++++ b/tests/vk-catalog.test.mjs
+@@ -0,0 +1,22 @@
++import test from 'node:test'
++import assert from 'node:assert/strict'
++import {readFileSync} from 'node:fs'
++import {buildVkCatalog,matchesVk,uniqueVk,vkEmbed} from '../app/vkCatalog.ts'
++const json=p=>JSON.parse(readFileSync(new URL('../'+p,import.meta.url),'utf8'))
++test('offline VK selection is sizable, deduplicated and continues to play a VK embed',()=>{
++ const rows=buildVkCatalog(json('app/mosfilm.json'),json('app/api/movie-night/snapshot.json'))
++ assert.ok(rows.length>=36);assert.equal(new Set(rows.map(r=>r[0])).size,rows.length)
++ assert.ok(rows.every(r=>r[0].startsWith('https://vkvideo.ru/video_ext.php?oid=-20286388&')))
++ assert.ok(rows.some(r=>matchesVk(r,'Иван Васильевич')))
++ assert.ok(rows.some(r=>matchesVk(r,'Бриллиантовая рука')))
++ assert.ok(rows.every(r=>!matchesVk(r,'Zzzidonotexist 2027')))
++})
++test('VK catalog normalizes real aliases but never trusts arbitrary URLs or duplicate IDs',()=>{
++ const expected='https://vkvideo.ru/video_ext.php?oid=-20286388&id=456239940&js_api=1'
++ assert.equal(vkEmbed('https://vk.com/video-20286388_456239940'),expected)
++ assert.equal(vkEmbed('/video-20286388_456239940'),expected)
++ assert.equal(vkEmbed('https://vkvideo.ru.evil.example/video-20286388_456239940'),'')
++ assert.equal(vkEmbed('https://evil.example/?next=https://vkvideo.ru/video-20286388_456239940'),'')
++ assert.equal(vkEmbed('https://vkvideo.ru/?oid=-20286388&id=456239940'),'')
++ assert.equal(uniqueVk([[expected,'A'],['https://vk.com/video-20286388_456239940','B']]).length,1)
++})
+diff --git a/worker/index.ts b/worker/index.ts
+index 82210c7..b094130 100644
+--- a/worker/index.ts
++++ b/worker/index.ts
+@@ -1 +1,10 @@
+-export { default } from "vinext/server/fetch-handler";
++import handler from "vinext/server/fetch-handler";
++import { createTrafficGuard } from "./trafficGuard";
++
++const protect = createTrafficGuard();
++
++export default {
++  fetch(request: Request, env: unknown, ctx: ExecutionContext) {
++    return protect(request, () => handler.fetch(request, env, ctx));
++  },
++};
+diff --git a/worker/trafficGuard.ts b/worker/trafficGuard.ts
+new file mode 100644
+index 0000000..eef99b4
+--- /dev/null
++++ b/worker/trafficGuard.ts
+@@ -0,0 +1,82 @@
++/** Best-effort application admission control. Counters are local to an isolate,
++ * not a substitute for zone-level DDoS mitigation/rate limiting. */
++const groups = {
++  search: { maxConcurrent: 24, burst: 100, windowMs: 60_000 },
++  movie: { maxConcurrent: 18, burst: 45, windowMs: 60_000 },
++  listing: { maxConcurrent: 32, burst: 180, windowMs: 60_000 },
++  account: { maxConcurrent: 64, burst: 900, windowMs: 60_000 },
++  upload: { maxConcurrent: 12, burst: 80, windowMs: 60_000 },
++} as const
++type Group = keyof typeof groups
++type Bucket = { tokens: number; last: number }
++const maxClientBuckets = 1024
++
++function groupFor(req: Request): Group | null {
++  let path: string
++  try { path = decodeURIComponent(new URL(req.url).pathname).replace(/\/+$/, '') }
++  catch { return null }
++  if (req.method === 'POST'){
++    if(path === '/account')return 'account'
++    if(path === '/api/profile-media')return 'upload'
++    return null
++  }
++  if (req.method !== 'GET' && req.method !== 'HEAD') return null
++  if (path === '/find' || path === '/web') return 'search'
++  if (path === '/api/movie-night') return 'movie'
++  if (path === '/api') return 'listing'
++  return null
++}
++
++function edgeClient(req: Request) {
++  // Do not trust X-Forwarded-For or direct-to-preview headers. A proxy may
++  // aggregate clients at one IP, so keep generous budgets and skip a known
++  // shared Cloudflare Worker subrequest address.
++  if (!(req as Request & { cf?: unknown }).cf) return ''
++  const ip = req.headers.get('CF-Connecting-IP')?.toLowerCase() || ''
++  if (ip === '2a06:98c0:3600::103') return ''
++  if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip) && !(ip.includes(':') && /^[0-9a-f:]{2,45}$/.test(ip))) return ''
++  return ip
++}
++
++const sendBusy = (retry: number) => Response.json(
++  { error: 'Слишком много запросов. Попробуйте чуть позже.' },
++  { status: 429, headers: { 'Retry-After': String(retry), 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } },
++)
++
++export function createTrafficGuard(now = Date.now) {
++  const active = { search: 0, movie: 0, listing: 0, account: 0, upload: 0 }
++  const buckets = new Map<string, Bucket>()
++  // Salted digests live only in ephemeral isolate memory. No IPs, cookies,
++  // query text, or user IDs are persisted, logged, or sent to other services.
++  let salt: string | undefined
++  async function clientIsLimited(req: Request, group: Group) {
++    const ip = edgeClient(req)
++    if (!ip) return false
++    salt ??= crypto.randomUUID()
++    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + ip))
++    const key = group + ':' + Array.from(new Uint8Array(bytes).subarray(0, 16), n => n.toString(16).padStart(2, '0')).join('')
++    const { burst, windowMs } = groups[group]
++    const ms = now()
++    const prev = buckets.get(key)
++    const tokens = prev ? Math.min(burst, prev.tokens + Math.max(0, ms - prev.last) * burst / windowMs) : burst
++    // Refresh insertion order, cap memory, and evict least recently used.
++    buckets.delete(key)
++    buckets.set(key, { tokens: tokens < 1 ? tokens : tokens - 1, last: ms })
++    if (buckets.size > maxClientBuckets) {
++      const oldest = buckets.keys().next().value
++      if (oldest) buckets.delete(oldest)
++    }
++    return tokens < 1
++  }
++
++  return async function guard(req: Request, upstream: () => Response | Promise<Response>): Promise<Response> {
++    const group = groupFor(req)
++    if (!group) return upstream()
++    if (active[group] >= groups[group].maxConcurrent) return sendBusy(2)
++    active[group]++
++    try {
++      if (await clientIsLimited(req, group)) return sendBusy(2)
++      return await upstream()
++    } finally { active[group]-- }
++  }
++}

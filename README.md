@@ -4,7 +4,7 @@
 
 # Maidensoul
 
-**Maidensoul 22** · Android, Windows, Linux и веб-версия
+**Maidensoul Web 87** · установочные пакеты **22** для Android, Windows и Linux
 
 Смотрите фильмы и ролики вместе, даже если вы в разных городах. Хозяин комнаты управляет воспроизведением, а друзья смотрят синхронно, разговаривают и отправляют реакции. Для входа по приглашению достаточно браузера.
 
@@ -21,7 +21,16 @@
 | Linux, x86-64 | [Maidensoul-22.0.0.AppImage](https://kinosfera.maidenchaos.workers.dev/packages/Maidensoul-22.0.0.AppImage) | Разрешите запуск файла по инструкции ниже. AppImage открывает актуальную веб-версию. |
 | macOS, iOS и другие системы | [Веб-версия](https://kinosfera.maidenchaos.workers.dev/) | Откройте сайт в современном браузере. На iPhone в Safari его можно добавить на экран «Домой». |
 
-Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. Сверяйте файлы с [SHA256SUMS](https://maidenchaos.github.io/kinosfera/downloads/SHA256SUMS). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. Для совместимости доступны [прежние лаунчеры ПК и Android Connect 21](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0). Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
+Для просмотра нужен интернет. Windows и Linux используют установленный браузер и не требуют новой загрузки после обновлений сайта. Оба лаунчера поставляются без подписи издателя. [Официальное зеркало выпуска 22 и контрольные суммы](https://github.com/maidenchaos/kinosfera/releases/tag/v22.0.0). [Старые пакеты](https://github.com/maidenchaos/kinosfera/releases) остаются в архиве. Для совместимости доступны [прежние лаунчеры ПК и Android Connect 21](https://github.com/maidenchaos/kinosfera/releases/tag/v21.0.0). Лаунчеры версии 18.0.0 остаются доступны: [Windows](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.exe) и [Linux](https://github.com/maidenchaos/kinosfera/releases/download/v18.0.0/Kinosfera.AppImage).
+
+## Веб-обновление 87
+
+- По окончании видео видна очередь; следующее видео из неё запускает ведущий.
+- VK Видео открывается внутри Maidensoul с подборкой и поиском. Доступность роликов зависит от VK.
+- Тихие уведомления в поддерживаемом браузере показывают ник отправителя. Текст сообщения можно включить отдельно. В установленном Android APK 22 эта функция пока недоступна.
+- Добавлены ограничения для ресурсоёмких запросов и усилена защита приватных ответов. Это не гарантия против DDoS.
+
+Перезапустите приложение, если оно уже открыто. Новые установщики для этого обновления не нужны. [Изменения исходников Web 87](web-updates/Web-87.patch) относятся к размещённой версии и не являются обновлением локальной сборки в `web/`.
 
 ## Что нового в Maidensoul 22
 
